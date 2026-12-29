@@ -27,23 +27,30 @@
 - 無 Three.js fallback：鍵盤可按、6 樣本解碼 — PASS
 - 未驗證（需真機）：音效實際聽感、震動、iOS Safari、雙指觸感、幀率
 
-## 優化建議（未做，待排程）
+## 優化建議（v0.3.0 處理結果：O4、O8 依 Lin 指示不修，其餘已做）
 
 | # | 項目 | 效益 | 工時估 | 備註 |
 |---|---|---|---|---|
-| O1 | Three.js 延遲載入：預設開泡泡袋，卻先下載＋執行 Three.js r128（~600KB）才顯示 | 首屏更快、省流量 | 中（1–2h） | 切到鍵盤方塊時才載入；需處理載入中狀態與 fallback |
-| O2 | 統計持久化（localStorage）：捏破／按壓累計、最佳連擊跨次保留 | 回訪有累積感 | 小（30m） | 注意 key 命名空間與版本 |
-| O3 | og meta＋分享圖：目前貼到 LINE／Messenger 無預覽圖 | 分享轉換 | 小（30m） | 舒壓娃娃那份 og 當時被停放，這款可直接做 |
-| O4 | 音訊樣本改外部檔案或更低位元率：index.html 104KB（gzip 60KB），base64 樣本佔大半 | 首載再瘦身 | 中 | 外部化需同步部署路徑；或 pop 樣本 280ms→180ms 裁切 |
-| O5 | 捲動速度時間正規化：慣性以「每事件位移」計，幀率不同手感不同 | 手感一致 | 小（30m） | 改 dt-based velocity |
-| O6 | 無障礙：泡泡／鍵帽加 role＋aria-label、鍵盤操作（方向鍵轉面、空白鍵按壓、Tab 選泡泡） | 桌面與輔助科技可用 | 中（1h） | 目前桌面只能滑鼠 |
-| O7 | 泡泡 DOM 回收池：捲動時不斷 createElement＋掛 4 個 listener，長時間玩 GC 壓力 | 長時間流暢度 | 中 | 目前總列數封頂 ~39 列，影響有限 |
-| O8 | 鍵盤方塊渲染降耗：已修「泡泡模式停渲染」；可再加 pixelRatio 依幀率動態調整 | 低階機幀率／電量 | 中 | 先真機量測再決定 |
-| O9 | PWA（manifest＋service worker）：可加到主畫面、離線玩 | 回訪便利 | 中（1h） | 需 icon 與快取策略，注意版本更新 |
-| O10 | 死碼清理：`resetRow`、`cutCount` 未顯示、`samplesReady` 等 | 可維護性 | 小（15m） | 下次大改時順手 |
+| O1 | Three.js 延遲載入：預設開泡泡袋，卻先下載＋執行 Three.js r128（~600KB）才顯示 | 首屏更快、省流量 | 中（1–2h） | 切到鍵盤方塊時才載入；需處理載入中狀態與 fallback；✅ 已做（v0.3.0）：切到鍵盤方塊才動態載入 Three.js，載入中顯示提示、失敗走 2D fallback；預設泡泡袋首屏零 Three.js 下載 |
+| O2 | 統計持久化（localStorage）：捏破／按壓累計、最佳連擊跨次保留 | 回訪有累積感 | 小（30m） | 注意 key 命名空間與版本；✅ 已做（v0.3.0）：localStorage `stresstoys_stats_v1` 保存捏破／按壓累計、最佳連擊、上一顆鍵，reload 保留 |
+| O3 | og meta＋分享圖：目前貼到 LINE／Messenger 無預覽圖 | 分享轉換 | 小（30m） | 舒壓娃娃那份 og 當時被停放，這款可直接做；✅ 已做（v0.3.0）：og/twitter meta＋`og-cover.png`（1200×630） |
+| O4 | 音訊樣本改外部檔案或更低位元率：index.html 104KB（gzip 60KB），base64 樣本佔大半 | 首載再瘦身 | 中 | 外部化需同步部署路徑；或 pop 樣本 280ms→180ms 裁切；⏭️ 不修（Lin 2026-12-29 指示） |
+| O5 | 捲動速度時間正規化：慣性以「每事件位移」計，幀率不同手感不同 | 手感一致 | 小（30m） | 改 dt-based velocity；✅ 已做（v0.3.0）：速度改 px/ms（dt 正規化＋EMA 平滑），慣性 glide 以 dt 積分、衰減依 dt |
+| O6 | 無障礙：泡泡／鍵帽加 role＋aria-label、鍵盤操作（方向鍵轉面、空白鍵按壓、Tab 選泡泡） | 桌面與輔助科技可用 | 中（1h） | 目前桌面只能滑鼠；✅ 已做（v0.3.0）：泡泡 role=button＋aria-label＋Tab 聚焦、Space/Enter 長按捏；方向鍵捲動泡泡帶／轉面、Space 按正面鍵帽；選單 chip 改 button＋aria-pressed、focus-visible 外框 |
+| O7 | 泡泡 DOM 回收池：捲動時不斷 createElement＋掛 4 個 listener，長時間玩 GC 壓力 | 長時間流暢度 | 中 | 目前總列數封頂 ~39 列，影響有限；✅ 已做（v0.3.0）：泡泡 DOM 回收池（上限 220），捲動回收列的節點重用、listener 只綁一次 |
+| O8 | 鍵盤方塊渲染降耗：已修「泡泡模式停渲染」；可再加 pixelRatio 依幀率動態調整 | 低階機幀率／電量 | 中 | 先真機量測再決定；⏭️ 不修（Lin 2026-12-29 指示） |
+| O9 | PWA（manifest＋service worker）：可加到主畫面、離線玩 | 回訪便利 | 中（1h） | 需 icon 與快取策略，注意版本更新；✅ 已做（v0.3.0）：`manifest.webmanifest`＋`sw.js`（頁面 network-first、資產 cache-first、舊快取清理）＋icon-192/512，可加主畫面／離線玩泡泡袋 |
+| O10 | 死碼清理：`resetRow`、`cutCount` 未顯示、`samplesReady` 等 | 可維護性 | 小（15m） | 下次大改時順手；✅ 已做（v0.3.0）：移除 `resetRow`、`cutCount`、`samplesReady`/`bubbleSamplesReady` 死碼 |
 
 ## 效能快照
 
 - index.html 104,546 bytes（gzip 59,693），單檔＋Three.js CDN
 - 泡泡 DOM 總量封頂：保留 30 列＋可視列 ≈ 39 列、約 180 顆
 - 鍵盤方塊：泡泡模式已停渲染迴圈（v0.2.3），切回自動恢復
+
+## v0.3.0 驗證（2026-12-29）
+
+- 新增 `test/toy-v030.mjs`：首屏 Three.js 零下載、切鍵盤才載入（1 次）並進 3D；Space 長按捏破＋aria 更新、方向鍵捲動／轉面、Space 按鍵帽；DOM 回收池＋30 列保留；統計 reload 持久化；manifest/sw/icon/og 資產 200；service worker active — ALL PASS，零 page error
+- 回歸 `toy-v020`／`v021`／`v022`／`v023` 全 PASS（測試伺服器改為正確提供 PWA 資產、版號斷言更新）
+- Cloudflare Worker 代理 allowlist 同步擴充新資產路徑，兩處逐 byte 驗證（見發布紀錄）
+- 未驗證（需真機）：PWA 安裝流程、iOS Safari、離線實機、鍵盤操作手感
