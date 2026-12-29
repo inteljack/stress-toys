@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>舒壓玩具大集合 v0.3.0 泡泡袋</title>
+<title>舒壓玩具大集合 v0.3.1 泡泡袋</title>
 <meta name="description" content="舒壓玩具大集合：長按捏破泡泡袋、3D 機械鍵盤方塊，真實取樣音效，雙指同捏、無限泡泡帶。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="舒壓玩具大集合">
@@ -48,21 +48,66 @@
   .fbBtns button{border:2.5px solid #6b6252;background:#f7f1e3;border-radius:999px;padding:9px 20px;font-size:16px;font-weight:700;box-shadow:0 3px 0 #6b6252}
 
   #bubbleView{position:absolute;inset:0;display:none;flex-direction:column;gap:8px;padding:4px 2px}
+  /* v0.3.1 realistic plastic film: translucent domes over warm table, sealed weld flange, creases */
   #bubbleSheet{flex:1;position:relative;overflow:hidden;border-radius:22px;touch-action:none;
-    background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(190,215,225,.35)),repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 3px,transparent 3px 9px);
-    border:2.5px solid rgba(107,98,82,.55);box-shadow:inset 0 2px 14px rgba(255,255,255,.8),inset 0 -8px 18px rgba(120,150,160,.25),0 6px 14px rgba(90,75,55,.18)}
-  #bubbleStrip{position:absolute;left:0;right:0;top:0;will-change:transform}
+    background:
+      linear-gradient(112deg,transparent 30%,rgba(255,255,255,.20) 44%,transparent 58%),
+      repeating-linear-gradient(97deg,rgba(255,255,255,.10) 0 1px,transparent 1px 26px),
+      repeating-linear-gradient(3deg,rgba(120,110,90,.05) 0 1px,transparent 1px 34px),
+      linear-gradient(160deg,rgba(252,248,238,.72),rgba(226,216,196,.55) 55%,rgba(205,190,165,.62));
+    border:2.5px solid rgba(107,98,82,.55);box-shadow:inset 0 2px 14px rgba(255,255,255,.8),inset 0 -10px 22px rgba(120,105,80,.28),0 6px 14px rgba(90,75,55,.18)}
+  #bubbleStrip{position:absolute;left:0;right:0;top:0;will-change:transform;
+    background:repeating-linear-gradient(180deg,transparent 0 71px,rgba(140,150,150,.20) 71px 72px,rgba(255,255,255,.35) 72px 73px,transparent 73px 74px)}
   .brow{display:flex;justify-content:center;align-items:center;gap:10px}
-  .bubble{position:relative;flex:0 0 auto;border-radius:50%;touch-action:none;cursor:pointer;
-    background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.98) 0 9%,rgba(255,255,255,.55) 20%,rgba(205,232,240,.5) 46%,rgba(150,190,205,.55) 74%,rgba(110,155,175,.65) 100%);
-    box-shadow:inset -5px -7px 12px rgba(90,135,155,.45),inset 4px 5px 9px rgba(255,255,255,.9),0 4px 6px rgba(90,120,135,.35);
+  .bubble{--p:0;--rot:0deg;position:relative;flex:0 0 auto;border-radius:50%;touch-action:none;cursor:pointer;
+    background:
+      radial-gradient(circle at 29% 23%,rgba(255,255,255,.95) 0 3.5%,rgba(255,255,255,0) 9%),
+      radial-gradient(ellipse 62% 46% at 68% 82%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%),
+      radial-gradient(ellipse 70% 34% at 50% 96%,rgba(70,100,118,.50),rgba(70,100,118,0) 72%),
+      radial-gradient(circle at 42% 36%,rgba(255,255,255,.03) 0 38%,rgba(235,242,244,.07) 56%,rgba(190,208,214,.20) 74%,rgba(125,155,168,.42) 90%,rgba(82,112,128,.60) 97%,rgba(230,240,243,.55) 100%);
+    box-shadow:
+      inset -7px -9px 13px rgba(75,105,122,.42),
+      inset 5px 6px 10px rgba(255,255,255,.38),
+      inset 0 0 0 1.5px rgba(255,255,255,.45),
+      0 5px 7px rgba(95,85,65,.30),
+      0 0 0 5px rgba(250,248,240,.20),
+      0 0 0 6px rgba(130,150,155,.28);
     transform-origin:center;will-change:transform,border-radius}
-  .bubble::after{content:'';position:absolute;left:20%;top:13%;width:30%;height:18%;border-radius:50%;background:rgba(255,255,255,.95);filter:blur(1px);transform:rotate(-24deg)}
+  /* sealed flange: weld-dot ring + radial film creases outside the dome */
+  .bubble::before{content:'';position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
+    border:1.5px dotted rgba(105,135,150,.38);
+    background:
+      repeating-conic-gradient(from var(--rot),transparent 0 16deg,rgba(255,255,255,.38) 17deg 18.5deg,transparent 19.5deg 41deg,rgba(110,135,148,.22) 42deg 43deg,transparent 44deg 67deg),
+      radial-gradient(circle,transparent 60%,rgba(255,255,255,.20) 74%,rgba(150,170,178,.16) 90%,transparent 99%);
+    -webkit-mask:radial-gradient(circle,transparent 57%,#000 68%,#000 96%,transparent 100%);
+            mask:radial-gradient(circle,transparent 57%,#000 68%,#000 96%,transparent 100%)}
+  /* specular crescent hugging the upper-left dome wall */
+  .bubble::after{content:'';position:absolute;left:9%;top:5%;width:58%;height:46%;border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 52%,rgba(255,255,255,.92) 66%,rgba(255,255,255,.25) 76%,transparent 84%);
+    transform:rotate(-27deg) scale(calc(1 + var(--p)*.35),calc(1 - var(--p)*.18));filter:blur(.4px);
+    -webkit-mask:linear-gradient(128deg,#000 34%,rgba(0,0,0,.55) 52%,transparent 70%);
+            mask:linear-gradient(128deg,#000 34%,rgba(0,0,0,.55) 52%,transparent 70%)}
   .bubble.pressing{filter:brightness(1.07) saturate(1.15)}
-  .bubble.popped{cursor:default;background:radial-gradient(circle at 50% 50%,rgba(235,245,248,.25) 0 34%,rgba(170,200,212,.4) 58%,rgba(125,165,182,.5) 100%);
-    box-shadow:inset 0 3px 8px rgba(90,135,155,.55),inset 0 -2px 5px rgba(255,255,255,.5)}
-  .bubble.popped::before{content:'✳';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(95,140,160,.75);font-size:26px}
-  .bubble.popped::after{display:none}
+  /* popped: collapsed crumpled film, torn centre, crease lines radiating out */
+  .bubble.popped{cursor:default;
+    background:
+      linear-gradient(24deg,transparent 47%,rgba(255,255,255,.65) 49%,rgba(105,135,150,.45) 50.5%,transparent 53%),
+      linear-gradient(97deg,transparent 58%,rgba(255,255,255,.55) 60%,rgba(105,135,150,.40) 61.5%,transparent 64%),
+      linear-gradient(163deg,transparent 34%,rgba(255,255,255,.60) 36%,rgba(105,135,150,.42) 37.5%,transparent 40%),
+      linear-gradient(-38deg,transparent 66%,rgba(255,255,255,.50) 68%,transparent 71%),
+      radial-gradient(ellipse 46% 34% at 30% 30%,rgba(255,255,255,.38),transparent 72%),
+      radial-gradient(ellipse 52% 40% at 72% 74%,rgba(95,125,142,.34),transparent 74%),
+      radial-gradient(circle at 46% 42%,rgba(240,246,248,.24) 0 26%,rgba(190,208,216,.34) 55%,rgba(125,155,170,.50) 88%,rgba(90,120,138,.60) 100%);
+    box-shadow:inset 0 4px 9px rgba(75,105,122,.55),inset 0 -3px 6px rgba(255,255,255,.55),inset 0 0 0 1.5px rgba(255,255,255,.35),
+      0 2px 3px rgba(95,85,65,.22),0 0 0 5px rgba(250,248,240,.16),0 0 0 6px rgba(130,150,155,.24)}
+  .bubble.popped::before{content:'';position:absolute;inset:23%;opacity:.8;border:none;
+    background:
+      linear-gradient(38deg,transparent 46%,rgba(255,255,255,.85) 49%,rgba(120,150,165,.65) 51%,transparent 55%),
+      linear-gradient(-52deg,transparent 45%,rgba(255,255,255,.75) 48%,rgba(120,150,165,.55) 51%,transparent 56%),
+      radial-gradient(circle at 50% 50%,rgba(70,100,118,.55) 0 12%,rgba(230,240,244,.35) 30%,transparent 62%);
+    clip-path:polygon(50% 2%,58% 34%,88% 14%,66% 44%,98% 52%,64% 58%,84% 90%,55% 66%,44% 98%,38% 64%,8% 84%,32% 54%,2% 42%,34% 40%,16% 10%,42% 32%);
+    -webkit-mask:none;mask:none}
+  .bubble.popped::after{left:14%;top:10%;width:44%;height:30%;opacity:.55}
   #bubbleBar{display:flex;gap:8px;align-items:center}
   #refillBtn{flex:0 0 auto;border:2.5px solid #6b6252;background:#f7f1e3;border-radius:999px;padding:8px 18px;font-size:15px;font-weight:700;box-shadow:0 3px 0 #6b6252;color:#4a4438}
   #bubbleMsg{flex:1;text-align:center;font-size:15px;font-weight:700;color:#7a6e59}
@@ -78,7 +123,7 @@
 <div id="app">
   <header>
     <h1>🧸 舒壓玩具大集合</h1>
-    <div class="sub">v0.3.0 ・ 泡泡袋＋鍵盤方塊</div>
+    <div class="sub">v0.3.1 ・ 泡泡袋＋鍵盤方塊</div>
   </header>
   <nav id="menu">
     <button type="button" class="chip active" id="chipBubble" aria-pressed="true">🫧 泡泡袋</button>
@@ -513,11 +558,13 @@ function bubbleSize(){
 }
 function layoutBubbles(){const size=bubbleSize();bubbles.forEach(b=>{b.el.style.width=b.el.style.height=size+'px';});}
 const bubblePool=[];
+function dressBubble(b){b.el.style.setProperty('--rot',(Math.random()*360|0)+'deg');b.el.style.setProperty('--p',0);
+  b.radius=`${48+Math.random()*4}% ${48+Math.random()*4}% ${48+Math.random()*4}% ${48+Math.random()*4}%`;b.el.style.borderRadius=b.radius;}
 function makeBubble(){
   let b=bubblePool.pop();
   if(b){ // reuse DOM node + listeners (O7 pool)
     b.popped=false;b.pressure=0;b.threshold=800*(0.85+Math.random()*0.30);b.presses.clear();b.raf=0;b.rustle=null;b.springId++;
-    b.el.className='bubble';b.el.style.transform='';b.el.style.borderRadius='';b.el.style.filter='';
+    b.el.className='bubble';b.el.style.transform='';b.el.style.filter='';dressBubble(b);
     b.el.removeAttribute('aria-disabled');b.el.setAttribute('aria-label','泡泡，長按捏破');
     const size=bubbleSize();b.el.style.width=b.el.style.height=size+'px';
     bubbles.push(b);return b;
@@ -525,7 +572,7 @@ function makeBubble(){
   const el=document.createElement('div');el.className='bubble';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','泡泡，長按捏破');
   const size=bubbleSize();
   el.style.width=el.style.height=size+'px';
-  b={el,popped:false,pressure:0,threshold:800*(0.85+Math.random()*0.30),presses:new Map(),raf:0,rustle:null,vibAt:0,rustlePitch:1,springId:0};
+  b={el,popped:false,pressure:0,threshold:800*(0.85+Math.random()*0.30),presses:new Map(),raf:0,rustle:null,vibAt:0,rustlePitch:1,springId:0,radius:'50%'};dressBubble(b);
   bubbles.push(b);
   el.addEventListener('pointerdown',e=>{e.preventDefault();
     if(b.popped||scrollState.active)return;
@@ -637,7 +684,7 @@ function renderBubble(b){
   const wob=p>0.55?Math.sin(performance.now()/28)*0.02*(p-0.55)/0.45:0;
   b.el.style.transform=`scale(${sx+wob},${sy-wob})`;
   b.el.style.borderRadius=`${50-p*14}% ${50-p*10}% ${50-p*16}% ${50-p*8}%`;
-  b.el.style.filter=`brightness(${1+p*0.13}) saturate(${1+p*0.25})`;
+  b.el.style.filter=`brightness(${1+p*0.13}) saturate(${1+p*0.25})`;b.el.style.setProperty('--p',p.toFixed(3));
 }
 function bubbleTick(b){
   b.raf=0;if(b.popped)return;
@@ -678,7 +725,7 @@ function releaseBubble(b,silent){
   const spring=()=>{if(id!==b.springId||b.presses.size)return;
     const u=Math.min(1,(performance.now()-start)/260);
     b.pressure=from*(1-u)*(1+Math.sin(u*Math.PI)*0.25);
-    if(u>=1){b.pressure=0;if(!b.popped){b.el.style.transform='';b.el.style.borderRadius='';b.el.style.filter='';}return;}
+    if(u>=1){b.pressure=0;if(!b.popped){b.el.style.transform='';b.el.style.borderRadius=b.radius||'50%';b.el.style.filter='';b.el.style.setProperty('--p',0);}return;}
     renderBubble(b);requestAnimationFrame(spring);};
   requestAnimationFrame(spring);
 }
