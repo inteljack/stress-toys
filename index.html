@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>舒壓玩具大集合 v0.1.2 復古米灰・立體收緊</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    background:repeating-linear-gradient(90deg,rgba(120,90,60,.07) 0 2px,transparent 2px 118px),linear-gradient(180deg,#efe0c6 0%,#e2cda6 55%,#cdb088 100%);color:#4a4438;user-select:none;-webkit-user-select:none}
+  #app{display:flex;flex-direction:column;height:100dvh;max-width:560px;margin:0 auto;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  header{text-align:center;padding-top:4px}
+  h1{margin:2px 0 2px;font-size:26px;letter-spacing:2px}
+  .sub{font-size:13px;color:#8a7d68;margin-bottom:8px}
+  #menu{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+  #menu::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:2.5px solid #6b6252;border-radius:999px;padding:7px 14px;font-size:15px;font-weight:700;background:#f7f1e3;box-shadow:0 3px 0 #6b6252}
+  .chip.active{background:#8a7d68;color:#fff8ec}
+  .chip.soon{opacity:.45;box-shadow:none;border-style:dashed}
+  #stats{display:flex;gap:8px}
+  .stat{flex:1;background:rgba(250,245,232,.92);border:2.5px solid #6b6252;border-radius:16px;padding:6px 4px;text-align:center;box-shadow:0 3px 0 #6b6252}
+  .stat b{display:block;font-size:22px;line-height:1.1}
+  .stat span{font-size:12px;color:#8a7d68}
+  #stage{flex:1;position:relative;min-height:0;touch-action:none}
+  #stage canvas{display:block;width:100%;height:100%}
+  #faceLabel{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(74,68,56,.9);color:#fff8ec;
+    border-radius:999px;padding:5px 16px;font-size:15px;font-weight:700;pointer-events:none;white-space:nowrap}
+  #hint{text-align:center;font-size:14px;color:#7a6e59;padding:6px 0 2px}
+  #fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+  #fbCap{width:min(62vw,260px);aspect-ratio:1;border-radius:36px;border:4px solid rgba(0,0,0,.25);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;color:#4a4438;font-weight:900;box-shadow:0 14px 0 rgba(0,0,0,.28),inset 0 -14px 24px rgba(0,0,0,.18),inset 0 10px 18px rgba(255,255,255,.35);
+    transition:transform .06s,box-shadow .06s;cursor:pointer}
+  #fbCap.pressed{transform:translateY(10px);box-shadow:0 4px 0 rgba(0,0,0,.28),inset 0 -8px 16px rgba(0,0,0,.2)}
+  #fbCap .big{font-size:84px;line-height:1}
+  #fbCap .small{font-size:22px;opacity:.92}
+  .fbBtns{display:flex;gap:10px}
+  .fbBtns button{border:2.5px solid #6b6252;background:#f7f1e3;border-radius:999px;padding:9px 20px;font-size:16px;font-weight:700;box-shadow:0 3px 0 #6b6252}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>🧸 舒壓玩具大集合</h1>
+    <div class="sub">v0.1.2 復古米灰・立體收緊 ・ 第一款：機械鍵盤方塊</div>
+  </header>
+  <nav id="menu">
+    <div class="chip active">⌨️ 鍵盤方塊</div>
+    <div class="chip soon">🫧 泡泡紙（即將推出）</div>
+    <div class="chip soon">🎡 指尖陀螺（即將推出）</div>
+    <div class="chip soon">🧽 捏捏樂（即將推出）</div>
+    <div class="chip soon">🎲 骰子（即將推出）</div>
+  </nav>
+  <div id="stats">
+    <div class="stat"><b id="count">0</b><span>按壓次數</span></div>
+    <div class="stat"><b id="combo">×0</b><span>連擊 COMBO</span></div>
+    <div class="stat"><b id="lastKey">—</b><span>上一顆鍵</span></div>
+  </div>
+  <div id="stage">
+    <div id="fallback">
+      <div id="fbCap"><div class="big">↑</div><div class="small">上</div></div>
+      <div class="fbBtns"><button id="fbPrev">◀ 轉面</button><button id="fbNext">轉面 ▶</button></div>
+    </div>
+    <div id="faceLabel">正面：上 ↑</div>
+  </div>
+  <div id="hint">👆 點按鍵帽聽機械聲 ・ ✌️ 雙指滑動轉面（單指拖曳也可以）</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+/* ---------- faces ---------- */
+const FACES=[
+  {id:'up',   label:'上',  legend:'↑',    normal:[0,0,1],  color:0xf3e8cf, css:'#f3e8cf', freq:2300, thock:210},
+  {id:'down', label:'下',  legend:'↓',    normal:[0,0,-1], color:0xc4b08c, css:'#c4b08c', freq:1750, thock:175},
+  {id:'right',label:'右',  legend:'→',    normal:[1,0,0],  color:0xf3e8cf, css:'#f3e8cf', freq:2550, thock:235},
+  {id:'left', label:'左',  legend:'←',    normal:[-1,0,0], color:0xc4b08c, css:'#c4b08c', freq:2000, thock:195},
+  {id:'ctrl', label:'Ctrl',legend:'Ctrl', normal:[0,1,0],  color:0x7e7261, css:'#7e7261', freq:950,  thock:120},
+  {id:'del',  label:'Del', legend:'Del',  normal:[0,-1,0], color:0x6d6152, css:'#6d6152', freq:3300, thock:280},
+];
+
+/* ---------- counter / combo ---------- */
+let pressCount=0, combo=0, lastPressAt=0;
+const $=id=>document.getElementById(id);
+function registerPress(face){
+  const now=performance.now();
+  combo=(now-lastPressAt<1200)?combo+1:1; lastPressAt=now; pressCount++;
+  $('count').textContent=pressCount;
+  $('combo').textContent='×'+combo;
+  $('lastKey').textContent=face.legend;
+  if(navigator.vibrate) navigator.vibrate(face.id==='ctrl'?32:16);
+}
+
+/* ---------- mechanical switch sound (WebAudio synth) ---------- */
+let AC=null, soundPlays=0;
+function audio(){
+  if(!AC){ const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); }
+  if(AC&&AC.state==='suspended') AC.resume();
+  return AC;
+}
+function clickSound(face,release){
+  const ac=audio(); if(!ac) return;
+  soundPlays++;
+  const t=ac.currentTime, vol=release?0.16:0.5;
+  // switch click: short filtered noise burst
+  const dur=face.id==='ctrl'?0.09:0.05;
+  const buf=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.2);
+  const src=ac.createBufferSource(); src.buffer=buf;
+  const bp=ac.createBiquadFilter(); bp.type='bandpass';
+  bp.frequency.value=face.freq*(release?1.35:1); bp.Q.value=face.id==='del'?7:4.5;
+  const g=ac.createGain();
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(bp).connect(g).connect(ac.destination); src.start(t);
+  // bottom-out thock: pitch-dropping sine
+  if(!release){
+    const o=ac.createOscillator(), og=ac.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(face.thock*1.7,t);
+    o.frequency.exponentialRampToValueAtTime(face.thock*0.62,t+0.07);
+    og.gain.setValueAtTime(face.id==='ctrl'?0.5:0.34,t);
+    og.gain.exponentialRampToValueAtTime(0.001,t+0.1);
+    o.connect(og).connect(ac.destination); o.start(t); o.stop(t+0.11);
+  }
+}
+
+/* ---------- fallback (no Three.js) ---------- */
+function initFallback(){
+  $('fallback').style.display='flex';
+  let i=0; const cap=$('fbCap');
+  const show=()=>{const f=FACES[i];
+    cap.style.background='linear-gradient(160deg,'+f.css+','+f.css+'cc)';
+    cap.querySelector('.big').textContent=f.legend;
+    cap.querySelector('.small').textContent=f.label;
+    $('faceLabel').textContent='正面：'+f.label+' '+f.legend;};
+  cap.addEventListener('pointerdown',()=>{cap.classList.add('pressed');clickSound(FACES[i],false);registerPress(FACES[i]);});
+  cap.addEventListener('pointerup',()=>{cap.classList.remove('pressed');clickSound(FACES[i],true);});
+  $('fbNext').onclick=()=>{i=(i+1)%6;show();};
+  $('fbPrev').onclick=()=>{i=(i+5)%6;show();};
+  show();
+  window.__toy={mode:'fallback',faces:FACES.map(f=>f.label),pressFace:n=>{i=n;show();cap.dispatchEvent(new PointerEvent('pointerdown'));cap.dispatchEvent(new PointerEvent('pointerup'));},
+    frontFace:()=>FACES[i].id,get count(){return pressCount},get sounds(){return soundPlays}};
+}
+
+/* ---------- 3D cube ---------- */
+function legendTexture(face){
+  const c=document.createElement('canvas'); c.width=c.height=512;
+  const x=c.getContext('2d');
+  const grad=x.createLinearGradient(0,0,0,512);
+  grad.addColorStop(0,'rgba(255,255,255,.1)'); grad.addColorStop(.5,'rgba(255,255,255,0)');
+  grad.addColorStop(1,'rgba(90,75,55,.18)');
+  x.fillStyle=face.css; x.fillRect(0,0,512,512);
+  x.fillStyle='rgba(110,92,64,.07)'; x.fillRect(0,0,512,512);
+  x.fillStyle=grad; x.fillRect(0,0,512,512);
+  x.strokeStyle='rgba(74,60,42,.62)'; x.lineWidth=16;
+  x.beginPath(); x.roundRect?x.roundRect(26,26,460,460,54):x.rect(26,26,460,460); x.stroke();
+  x.fillStyle='#3d3527';
+  x.textAlign='center'; x.textBaseline='middle';
+  x.shadowColor='rgba(255,255,255,.45)'; x.shadowOffsetY=3; x.shadowBlur=4;
+  const main=face.legend.length>1?face.legend:face.legend;
+  x.font='900 '+(main.length>1?168:300)+'px "PingFang TC","Microsoft JhengHei",sans-serif';
+  x.fillText(main,256,main.length>1?238:252);
+  x.shadowColor='transparent';
+  x.font='700 62px "PingFang TC","Microsoft JhengHei",sans-serif';
+  x.globalAlpha=.92;
+  x.fillText(face.label,256,main.length>1?392:420);
+  const tex=new THREE.CanvasTexture(c); tex.anisotropy=4; return tex;
+}
+
+function init3D(){
+  const stage=$('stage');
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(34,1,0.1,100);
+  camera.position.set(0,0.4,15); camera.lookAt(0,0,0);
+  scene.add(new THREE.AmbientLight(0xfff2dd,0.38));
+  const key=new THREE.DirectionalLight(0xffe8c8,1.12); key.position.set(5,7,6); key.castShadow=true;
+  key.shadow.mapSize.set(1024,1024); key.shadow.camera.left=-6;key.shadow.camera.right=6;key.shadow.camera.top=6;key.shadow.camera.bottom=-6; scene.add(key);
+  const rim=new THREE.DirectionalLight(0xffd9a0,0.85); rim.position.set(-7,4,-6); scene.add(rim);
+  const fill=new THREE.DirectionalLight(0xd8e2f0,0.35); fill.position.set(-6,-2,6); scene.add(fill);
+
+  // soft ground shadow
+  const shadow=new THREE.Mesh(new THREE.CircleGeometry(2.5,40),
+    new THREE.MeshBasicMaterial({color:0x6b5a40,transparent:true,opacity:0.26}));
+  shadow.rotation.x=-Math.PI/2; shadow.position.y=-2.9; scene.add(shadow);
+  const catcher=new THREE.Mesh(new THREE.PlaneGeometry(44,44),new THREE.ShadowMaterial({opacity:0.3}));
+  catcher.rotation.x=-Math.PI/2; catcher.position.y=-2.88; catcher.receiveShadow=true; scene.add(catcher);
+
+  const tilt=new THREE.Group(); tilt.rotation.set(-0.19,0.26,0); scene.add(tilt);
+  const cube=new THREE.Group(); tilt.add(cube);
+  const core=new THREE.Mesh(new THREE.BoxGeometry(3.42,3.42,3.42),
+    new THREE.MeshStandardMaterial({color:0x77694f,roughness:0.66,metalness:0.02}));
+  core.castShadow=true; core.receiveShadow=true; cube.add(core);
+  const coreEdges=new THREE.LineSegments(new THREE.EdgesGeometry(core.geometry),
+    new THREE.LineBasicMaterial({color:0x453a2a,transparent:true,opacity:0.65}));
+  cube.add(coreEdges);
+
+  const caps=[]; // {face, group, cap, baseZ, pressT}
+  FACES.forEach(face=>{
+    const g=new THREE.Group();
+    const n=new THREE.Vector3(...face.normal);
+    g.position.copy(n.clone().multiplyScalar(1.71));
+    g.lookAt(n.clone().multiplyScalar(10));
+    // switch housing plate
+    const plate=new THREE.Mesh(new THREE.BoxGeometry(3.06,3.06,0.16),
+      new THREE.MeshStandardMaterial({color:0x5b4f3c,roughness:0.6,metalness:0.05}));
+    plate.position.z=0.03;
+    const plateEdges=new THREE.LineSegments(new THREE.EdgesGeometry(plate.geometry),
+      new THREE.LineBasicMaterial({color:0x382e20,transparent:true,opacity:0.7}));
+    plateEdges.position.copy(plate.position); g.add(plateEdges); plate.castShadow=true; plate.receiveShadow=true; g.add(plate);
+    // stem hint (cross stem, visible in the gap when pressed)
+    const stemMat=new THREE.MeshStandardMaterial({color:0x8a7d68,roughness:0.5});
+    const stemA=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.2,0.26),stemMat);
+    const stemB=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.62,0.26),stemMat);
+    stemA.position.z=stemB.position.z=0.16; g.add(stemA,stemB);
+    // keycap: tapered 4-sided prism = classic keycap profile
+    const capGroup=new THREE.Group(); capGroup.position.z=0.37; g.add(capGroup);
+    const sideMat=new THREE.MeshStandardMaterial({color:new THREE.Color(face.color).multiplyScalar(0.62),roughness:0.5,metalness:0.03,flatShading:true});
+    const capBody=new THREE.Mesh(new THREE.CylinderGeometry(1.64,2.04,0.44,4,1),sideMat);
+    capBody.castShadow=true; capBody.receiveShadow=true;
+    capBody.rotation.x=Math.PI/2; capBody.rotation.y=Math.PI/4;
+    capGroup.add(capBody);
+    const top=new THREE.Mesh(new THREE.PlaneGeometry(2.32,2.32),
+      new THREE.MeshStandardMaterial({map:legendTexture(face),roughness:0.55,metalness:0.02}));
+    top.position.z=0.225; top.receiveShadow=true; capGroup.add(top);
+    cube.add(g);
+    const rec={face,group:g,capGroup,baseZ:0.37,pressT:-1};
+    capBody.userData.rec=rec; top.userData.rec=rec; plate.userData.rec=rec;
+    caps.push(rec);
+  });
+
+  function resize(){
+    const w=stage.clientWidth,h=stage.clientHeight;
+    renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();
+  }
+  addEventListener('resize',resize); resize();
+
+  /* press animation */
+  function press(rec){
+    rec.pressT=0;
+    clickSound(rec.face,false);
+    registerPress(rec.face);
+    setTimeout(()=>clickSound(rec.face,true),95);
+  }
+
+  /* snap orientations: all 24 axis-aligned rotations */
+  const snapQuats=[];
+  (function(){
+    const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+    for(const a of axes)for(const b of axes){
+      const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b);
+      if(Math.abs(va.dot(vb))>0.01) continue;
+      const vc=new THREE.Vector3().crossVectors(va,vb);
+      const m=new THREE.Matrix4().makeBasis(va,vb,vc);
+      snapQuats.push(new THREE.Quaternion().setFromRotationMatrix(m));
+    }
+  })();
+  let snapTarget=null;
+  function snap(){
+    let best=null,bestDot=-2;
+    for(const q of snapQuats){
+      const d=Math.abs(cube.quaternion.dot(q));
+      if(d>bestDot){bestDot=d;best=q;}
+    }
+    snapTarget=best.clone();
+    if(cube.quaternion.dot(snapTarget)<0)
+      snapTarget.set(-snapTarget.x,-snapTarget.y,-snapTarget.z,-snapTarget.w);
+    updateLabel(snapTarget);
+  }
+  function frontFace(quat){
+    let best=null,bestZ=-2;
+    for(const rec of caps){
+      const v=new THREE.Vector3(...rec.face.normal).applyQuaternion(quat||cube.quaternion);
+      if(v.z>bestZ){bestZ=v.z;best=rec.face;}
+    }
+    return best;
+  }
+  function updateLabel(quat){
+    const f=frontFace(quat);
+    $('faceLabel').textContent='正面：'+f.label+' '+f.legend;
+  }
+  // start at a lively 3/4 angle, then settle to front
+  cube.quaternion.setFromEuler(new THREE.Euler(-0.42,0.55,0));
+  snapTarget=new THREE.Quaternion();
+  updateLabel();
+
+  /* pointer handling: tap = press, drag (1 or 2 fingers) = rotate, release = snap */
+  const pointers=new Map();
+  let downAt=0,downPos=null,dragging=false,lastCentroid=null,moved=0,pendingRec=null,pendingTimer=null;
+  function cancelPending(){if(pendingTimer)clearTimeout(pendingTimer);pendingTimer=null;pendingRec=null;}
+  function raycastCap(cx,cy){
+    const r=el.getBoundingClientRect();
+    const mouse=new THREE.Vector2(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1);
+    const ray=new THREE.Raycaster(); ray.setFromCamera(mouse,camera);
+    const hits=ray.intersectObjects(cube.children,true);
+    return hits.length&&hits[0].object.userData.rec?hits[0].object.userData.rec:null;
+  }
+  const el=renderer.domElement;
+  const centroid=()=>{let x=0,y=0;for(const p of pointers.values()){x+=p.x;y+=p.y;}
+    return{x:x/pointers.size,y:y/pointers.size};};
+  el.style.touchAction='none';
+  el.addEventListener('pointerdown',e=>{
+    try{el.setPointerCapture(e.pointerId);}catch(_){}
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    snapTarget=null;
+    if(pointers.size===1){downAt=performance.now();downPos={x:e.clientX,y:e.clientY};dragging=false;moved=0;
+      pendingRec=raycastCap(e.clientX,e.clientY);
+      if(pendingRec)pendingTimer=setTimeout(()=>{const rec=pendingRec;cancelPending();if(rec)press(rec);},90);
+    } else cancelPending();
+    lastCentroid=centroid();
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const c=centroid();
+    const dx=c.x-lastCentroid.x, dy=c.y-lastCentroid.y;
+    lastCentroid=c;
+    moved+=Math.abs(dx)+Math.abs(dy);
+    if(moved>6)cancelPending();
+    if(pointers.size>=2||moved>14)dragging=true;
+    if(dragging){
+      const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(dy*0.008,dx*0.008,0));
+      cube.quaternion.premultiply(q);
+    }
+  });
+  function endPointer(e,cancelled){
+    const wasTwo=pointers.size>=2;
+    pointers.delete(e.pointerId);
+    if(pointers.size>0){lastCentroid=centroid();return;}
+    if(!cancelled&&!dragging&&!wasTwo&&pendingRec){const rec=pendingRec;cancelPending();press(rec);}
+    else cancelPending();
+    dragging=false; snap();
+  }
+  el.addEventListener('pointerup',e=>endPointer(e,false));
+  el.addEventListener('pointercancel',e=>endPointer(e,true));
+
+  const clock=new THREE.Clock();
+  (function loop(){
+    requestAnimationFrame(loop);
+    const dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
+    tilt.position.y=Math.sin(t*1.4)*0.07;               // gentle float
+    shadow.scale.setScalar(1-Math.sin(t*1.4)*0.05);
+    if(snapTarget){
+      cube.quaternion.slerp(snapTarget,1-Math.pow(0.000001,dt)); // smooth settle
+      if(cube.quaternion.angleTo(snapTarget)<0.01){cube.quaternion.copy(snapTarget);snapTarget=null;updateLabel();}
+    }
+    for(const rec of caps){
+      if(rec.pressT>=0){
+        rec.pressT+=dt/0.24;                            // 240ms press cycle
+        const p=rec.pressT;
+        let depth;
+        if(p<0.35) depth=p/0.35;                        // slam down
+        else if(p<1){const u=(p-0.35)/0.65;depth=1-u*u*(3-2*u)-Math.sin(u*Math.PI)*0.12;} // spring back w/ overshoot
+        else{depth=0;rec.pressT=-1;}
+        rec.capGroup.position.z=rec.baseZ-depth*0.20;
+      }
+    }
+    renderer.render(scene,camera);
+  })();
+
+  window.__toy={mode:'3d',faces:FACES.map(f=>f.label),legends:FACES.map(f=>f.legend),
+    pressFace:n=>press(caps[n]),
+    rotateBy:(dx,dy)=>{const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(dy*0.008,dx*0.008,0));
+      cube.quaternion.premultiply(q);snap();},
+    frontFace:()=>frontFace().id,
+    settled:()=>snapTarget===null,
+    capDepth:n=>caps[n].baseZ-caps[n].capGroup.position.z,
+    get count(){return pressCount},get combo(){return combo},get sounds(){return soundPlays}};
+}
+
+if(window.THREE) init3D(); else initFallback();
+</script>
+</body>
+</html>
