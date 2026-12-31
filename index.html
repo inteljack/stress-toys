@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>舒壓玩具大集合 v0.4.3 樹林鍵盤方塊</title>
+<title>舒壓玩具大集合 v0.4.4 樹林鍵盤方塊</title>
 <meta name="description" content="舒壓玩具大集合：長按捏破泡泡袋、3D 機械鍵盤方塊，真實取樣音效，雙指同捏、無限泡泡帶。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="舒壓玩具大集合">
@@ -125,7 +125,7 @@
 <div id="app">
   <header>
     <h1>🧸 舒壓玩具大集合</h1>
-    <div class="sub">v0.4.3 ・ 泡泡袋＋樹林鍵盤方塊</div>
+    <div class="sub">v0.4.4 ・ 泡泡袋＋樹林鍵盤方塊</div>
   </header>
   <nav id="menu">
     <button type="button" class="chip active" id="chipBubble" aria-pressed="true">🫧 泡泡袋</button>
@@ -261,7 +261,7 @@ function initFallback(){
     frontFace:()=>FACES[i].id,get count(){return pressCount},get sounds(){return soundPlays}};
 }
 
-/* ---------- 3D cube v0.4.3: realistic keycaps + forest ---------- */
+/* ---------- 3D cube v0.4.4: realistic keycaps + forest ---------- */
 function makeCanvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c;}
 function noiseBumpTexture(){
   const c=makeCanvas(256,256,(x)=>{
@@ -354,12 +354,12 @@ function init3D(){
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.outputEncoding=THREE.sRGBEncoding;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
   stage.appendChild(renderer.domElement);
   const scene=new THREE.Scene();
-  scene.fog=new THREE.FogExp2(0xb9d2b4,0.0115);          // depth haze / DOF feel
+  scene.fog=new THREE.FogExp2(0xa8c6a4,0.0082);          // Day2: thinner, deeper haze (was washing canopy pale)
   const camera=new THREE.PerspectiveCamera(36,1,0.1,120);
-  camera.position.set(0,1.15,17.4);camera.lookAt(0,0.55,0);
+  camera.position.set(0,1.95,17.4);camera.lookAt(0,0.35,0);
 
   /* environment reflections (procedural equirect: sky, sun, tree line) */
   try{
@@ -381,14 +381,14 @@ function init3D(){
   }catch(_){}
 
   /* ---------- light ---------- */
-  scene.add(new THREE.HemisphereLight(0xcfe4f2,0x51683c,0.52));
-  const sun=new THREE.DirectionalLight(0xfff0d2,1.35);
+  scene.add(new THREE.HemisphereLight(0xcfe4f2,0x3e5634,0.33));
+  const sun=new THREE.DirectionalLight(0xffedc4,1.52);
   sun.position.set(7,10,6);sun.castShadow=true;
-  sun.shadow.mapSize.set(1024,1024);
-  sun.shadow.camera.left=-8;sun.shadow.camera.right=8;sun.shadow.camera.top=8;sun.shadow.camera.bottom=-8;
-  sun.shadow.camera.near=2;sun.shadow.camera.far=34;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.02;
+  sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.camera.left=-11;sun.shadow.camera.right=11;sun.shadow.camera.top=11;sun.shadow.camera.bottom=-11;
+  sun.shadow.camera.near=2;sun.shadow.camera.far=40;sun.shadow.bias=-0.00035;sun.shadow.normalBias=0.03;sun.shadow.radius=3;
   scene.add(sun);
-  const rim=new THREE.DirectionalLight(0xd8ecff,0.55);rim.position.set(-8,5,-7);scene.add(rim);
+  const rim=new THREE.DirectionalLight(0xd8ecff,0.30);rim.position.set(-8,5,-7);scene.add(rim);
   const bounce=new THREE.PointLight(0xffe6bb,0.5,26);bounce.position.set(-4,-1.5,7);scene.add(bounce);
 
   /* ---------- sky dome ---------- */
@@ -442,7 +442,7 @@ function init3D(){
    for(let i=0;i<p.count;i++)p.setY(i,groundH(p.getX(i),p.getZ(i)));
    groundGeo.computeVertexNormals();}
   const ground=new THREE.Mesh(groundGeo,
-    new THREE.MeshStandardMaterial({map:groundTex,bumpMap:groundTex,bumpScale:.35,roughness:1,metalness:0}));
+    new THREE.MeshStandardMaterial({map:groundTex,color:new THREE.Color(0xa9ba96).convertSRGBToLinear(),bumpMap:groundTex,bumpScale:.35,roughness:1,metalness:0}));
   ground.receiveShadow=true;forest.add(ground);
   // soft contact shadow under cube
   const shadow=new THREE.Mesh(new THREE.CircleGeometry(2.6,40),
@@ -478,11 +478,13 @@ function init3D(){
     }
     geo.computeVertexNormals();return geo;
   });
-  const leafMats=[0x38602c,0x477636,0x57863e,0x6b9847,0x2f5529,0x5f8f42].map(c=>
-    new THREE.MeshStandardMaterial({color:c,roughness:.92,flatShading:true}));
-  const farLeafMats=[0x5f8560,0x6f9470,0x527a58].map(c=>
-    new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true}));
+  const lin=c=>new THREE.Color(c).convertSRGBToLinear();
+  const leafMats=[0x21481e,0x2a5624,0x32622c,0x3a6e32,0x1c3e1a,0x356830].map(c=>
+    new THREE.MeshStandardMaterial({color:lin(c),roughness:.96}));
+  const farLeafMats=[0x38604a,0x426c50,0x325840].map(c=>
+    new THREE.MeshStandardMaterial({color:lin(c),roughness:1}));
   const swayers=[]; // {obj,phase,amp,speed}
+  const crownCenters=[]; // Day2: {g,x,y,z,r,n,card} leaf-card shell anchors
   const branchSegs={mid:[],near:[]}; // {a,b,r} world-space tapered segments
   function growBranch(layer,origin,dir,len,radius,depth){
     const end=origin.clone().addScaledVector(dir,len);
@@ -523,8 +525,10 @@ function init3D(){
     for(let i=0;i<blobs;i++){
       const b=new THREE.Mesh(canopyGeos[i%3],mats[(Math.random()*mats.length)|0]);
       const r=h*rnd(.125,.185)*(i===0?1.3:1);
-      b.scale.set(r,r*rnd(.8,1),r);
+      b.scale.set(r*.80,r*rnd(.8,1)*.80,r*.80); // Day2: core shrinks, leaf cards form the surface
       b.position.set(i===0?0:rnd(-1,1)*h*.13,(i===0?h*.24:rnd(0,h*.30)),rnd(-1,1)*h*.10);
+      crownCenters.push({g:layers[layer],x:x+b.position.x,y:baseY+trunkH*0.92+b.position.y,
+        z:z+b.position.z,r:r,n:detail===2?88:(detail===1?56:0),card:detail===2?rnd(.68,.82):rnd(.95,1.18)});
       b.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));
       if(detail>0)b.castShadow=true;
       crown.add(b);
@@ -535,7 +539,7 @@ function init3D(){
         v.scale.set(.35,h*rnd(.16,.26),.35);v.rotation.z=Math.PI+rnd(-.14,.14);crown.add(v);}
     }
     layers[layer].add(tree);treeCount++;
-    swayers.push({obj:crown,phase:rnd(0,6.28),amp:detail===0?.010:.020,speed:rnd(.55,1.0)});
+    swayers.push({obj:crown,phase:x*0.34+z*0.20,amp:detail===0?.010:.022,speed:rnd(.55,1.0)});
     return tree;
   }
   // far treeline (hazy silhouettes)
@@ -563,10 +567,11 @@ function init3D(){
   const bushGeo=canopyGeos[1];
   for(let i=0;i<18;i++){const side=Math.random()<.5?-1:1;
     const b=new THREE.Mesh(bushGeo,leafMats[i%leafMats.length]);
-    const r=rnd(.5,1.25);b.scale.set(r,r*.62,r);
+    const r=rnd(.5,1.25);b.scale.set(r*.8,r*.5,r*.8);
     const bx=side*rnd(3.6,10),bz=rnd(-11,-0.5);b.position.set(bx,groundH(bx,bz)+r*.42,bz);
     b.rotation.y=rnd(0,6.3);b.castShadow=true;b.receiveShadow=true;layers.near.add(b);
-    swayers.push({obj:b,phase:rnd(0,6.28),amp:.012,speed:rnd(.8,1.3)});}
+    crownCenters.push({g:layers.near,x:bx,y:b.position.y,z:bz,r:r*.95,n:40,card:rnd(.55,.68)});
+    swayers.push({obj:b,phase:bx*0.34+bz*0.20,amp:.012,speed:rnd(.8,1.3)});}
   // Day1 grass: bent tapered blades, wind-sway shader, instanced
   function bladeGeo(w,h,bend){const g=new THREE.PlaneGeometry(w,h,1,4);g.translate(0,h/2,0);
     const p=g.attributes.position;
@@ -582,8 +587,9 @@ function init3D(){
        #ifdef USE_INSTANCING
          float swayPh=instanceMatrix[3][0]*1.35+instanceMatrix[3][2]*0.9;
          float swayAmt=pow(max(position.y,0.0)/0.42,2.0);
-         transformed.x+=sin(uTime*1.9+swayPh)*0.075*swayAmt*uGust;
-         transformed.z+=cos(uTime*1.4+swayPh*1.2)*0.045*swayAmt*uGust;
+         float gwave=pow(0.5+0.5*sin(instanceMatrix[3][0]*0.42+instanceMatrix[3][2]*0.30-uTime*2.35),2.0);
+         transformed.x+=(sin(uTime*1.9+swayPh)*0.05+0.17*gwave)*swayAmt*uGust;
+         transformed.z+=cos(uTime*1.4+swayPh*1.2)*0.045*swayAmt*(0.5+gwave)*uGust;
        #endif`);};
   const GRASS=1500;
   const grass=new THREE.InstancedMesh(bladeGeo(0.085,0.42,0.13),grassMat,GRASS);
@@ -594,7 +600,7 @@ function init3D(){
      const sc=rnd(.6,1.35);
      m.compose(new THREE.Vector3(gx,groundH(gx,gz)-0.02,gz),q,new THREE.Vector3(sc,sc*rnd(.7,1.25),sc));
      grass.setMatrixAt(i,m);
-     grass.setColorAt(i,col.setHSL(rnd(.23,.34),rnd(.42,.68),rnd(.18,.36)));}
+     grass.setColorAt(i,col.setHSL(rnd(.23,.34),rnd(.48,.72),rnd(.22,.42)).convertSRGBToLinear());}
    grass.instanceMatrix.needsUpdate=true;if(grass.instanceColor)grass.instanceColor.needsUpdate=true;}
   forest.add(grass);
   // ferns: arching fronds in clumps near tree bases / edges
@@ -608,10 +614,10 @@ function init3D(){
        const sc=rnd(.7,1.25);
        m.compose(new THREE.Vector3(cx,cy-0.02,cz),q,new THREE.Vector3(sc,sc,sc));
        ferns.setMatrixAt(fi,m);
-       ferns.setColorAt(fi,col.setHSL(rnd(.26,.35),rnd(.45,.65),rnd(.16,.28)));fi++;}}
+       ferns.setColorAt(fi,col.setHSL(rnd(.26,.35),rnd(.5,.7),rnd(.20,.34)).convertSRGBToLinear());fi++;}}
    ferns.instanceMatrix.needsUpdate=true;if(ferns.instanceColor)ferns.instanceColor.needsUpdate=true;}
   ferns.castShadow=true;forest.add(ferns);
-  const rockMat=new THREE.MeshStandardMaterial({color:0x8b8d84,roughness:.95,flatShading:true});
+  const rockMat=new THREE.MeshStandardMaterial({color:lin(0x8b8d84),roughness:.95,flatShading:true});
   for(let i=0;i<9;i++){const side=Math.random()<.5?-1:1;
     const r=new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(.22,.55),0),rockMat);
     const rx=side*rnd(2.9,7.5),rz=rnd(-8,2);r.position.set(rx,groundH(rx,rz)+0.13,rz);r.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));
@@ -625,13 +631,21 @@ function init3D(){
       const cp=new THREE.Mesh(new THREE.SphereGeometry(.17,12,8,0,6.3,0,1.65),capM);
       cp.position.copy(st.position);cp.position.y+=.15*s;cp.scale.setScalar(s);cp.castShadow=true;forest.add(cp);}});
   // god-ray light shafts
-  const shaftMat=new THREE.MeshBasicMaterial({color:0xfff3c4,transparent:true,opacity:.07,
-    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
   const shafts=[];
-  [[-3.4,-7,2.6],[1.8,-9,3.6],[5.2,-6,2.0],[-6.5,-10,3.0]].forEach(([sx,sz,sw],i)=>{
-    const sh=new THREE.Mesh(new THREE.PlaneGeometry(sw,20),shaftMat.clone());
-    sh.position.set(sx,4.5,sz);sh.rotation.z=0.42;sh.rotation.y=rnd(-.3,.3);
-    forest.add(sh);shafts.push({m:sh,phase:i*1.7});});
+  [[-5.6,-8,2.2],[-3.4,-7,2.6],[-1.2,-9.5,1.7],[1.8,-9,3.4],[4.0,-7.5,1.9],[5.6,-6,2.4],[7.4,-9,2.8]].forEach(([sx,sz,sw],i)=>{
+    const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
+      blending:THREE.AdditiveBlending,fog:false,
+      uniforms:{uO:{value:.06},uT:{value:0},uPh:{value:sx*0.34}},
+      vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader:`varying vec2 vUv;uniform float uO;uniform float uT;uniform float uPh;
+        void main(){
+          float side=pow(sin(vUv.x*3.14159),1.6);
+          float vert=smoothstep(0.0,.42,vUv.y)*smoothstep(1.0,.55,vUv.y);
+          float streak=.72+.28*sin(vUv.x*22.0+uPh*7.0+sin(uT*.5+uPh)*1.4);
+          gl_FragColor=vec4(vec3(1.0,.93,.70),uO*side*vert*streak);}`});
+    const sh=new THREE.Mesh(new THREE.PlaneGeometry(sw,21),mat);
+    sh.position.set(sx,4.6,sz);sh.rotation.z=0.40;sh.rotation.y=rnd(-.25,.25);
+    forest.add(sh);shafts.push({m:sh,phase:sx*0.34});});
   // drifting pollen / dust motes in the light
   const moteGeo=new THREE.BufferGeometry();
   {const pts=[];for(let i=0;i<240;i++)pts.push(rnd(-8,8),rnd(-2.6,6),rnd(-9,3));
@@ -653,7 +667,7 @@ function init3D(){
    for(let i=0;i<LEAVES;i++){
      leafState.push({x:rnd(-7,7),y:rnd(-2.8,7.5),z:rnd(-7,3.2),phase:rnd(0,6.28),
        fall:rnd(.34,.72),spin:rnd(.8,2.6),rest:0,scale:rnd(.8,1.7),landed:false});
-     leafMesh.setColorAt(i,col.setHSL(rnd(.16,.30),rnd(.5,.75),rnd(.30,.5)));}
+     leafMesh.setColorAt(i,col.setHSL(rnd(.16,.30),rnd(.55,.8),rnd(.34,.56)).convertSRGBToLinear());}
    if(leafMesh.instanceColor)leafMesh.instanceColor.needsUpdate=true;}
   forest.add(leafMesh);
   /* foreground out-of-focus leaves (DOF bokeh framing) */
@@ -732,18 +746,29 @@ function init3D(){
      p.setZ(i,-Math.abs(px)*0.34-Math.max(0,py)*0.16);}leafCardGeo.computeVertexNormals();}
   function leafCardMat(hue){
     const m=new THREE.MeshStandardMaterial({map:leafTexture(hue),alphaTest:.42,
-      side:THREE.DoubleSide,roughness:.72,emissive:new THREE.Color().setHSL(hue/360,.55,.055)});
+      side:THREE.DoubleSide,roughness:.72,emissive:new THREE.Color().setHSL(hue/360,.55,.035)});
     m.onBeforeCompile=sh=>{sh.uniforms.uTime={value:0};sh.uniforms.uGust={value:1};
       m.userData.shader=sh;
-      sh.vertexShader='uniform float uTime;uniform float uGust;\n'+sh.vertexShader.replace(
+      sh.vertexShader='uniform float uTime;uniform float uGust;varying vec3 vSunV;\n'+sh.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+         vSunV=normalize(normalMatrix*vec3(0.47,0.67,0.40));
          #ifdef USE_INSTANCING
            float lfPh=instanceMatrix[3][0]*2.1+instanceMatrix[3][2]*1.6;
            float lfAmt=pow(clamp(position.y/0.86+0.5,0.0,1.0),2.0);
-           transformed.x+=sin(uTime*2.3+lfPh)*0.045*lfAmt*uGust;
-           transformed.z+=cos(uTime*1.8+lfPh)*0.06*lfAmt*uGust;
-         #endif`);};
+           float lfWave=pow(0.5+0.5*sin(instanceMatrix[3][0]*0.42+instanceMatrix[3][2]*0.30-uTime*2.35),2.0);
+           transformed.x+=(sin(uTime*2.3+lfPh)*0.04+0.10*lfWave)*lfAmt*uGust;
+           transformed.z+=cos(uTime*1.8+lfPh)*0.055*lfAmt*(0.45+lfWave)*uGust;
+           transformed.y+=sin(uTime*2.7+lfPh*1.3)*0.02*lfAmt*lfWave*uGust;
+         #endif`);
+      // backlit translucency: sun shining through the leaf toward camera
+      sh.fragmentShader='varying vec3 vSunV;\n'+sh.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+         vec3 lfView=normalize(vViewPosition);
+         float lfBack=pow(clamp(dot(-lfView,normalize(vSunV)),0.0,1.0),2.4);
+         float lfWrap=pow(clamp(dot(normal,normalize(vSunV))*0.5+0.5,0.0,1.0),2.0);
+         totalEmissiveRadiance+=diffuseColor.rgb*vec3(0.85,1.05,0.42)*(lfBack*0.85+lfWrap*0.16);`);};
     return m;
   }
   const shrubMats=[leafCardMat(104),leafCardMat(88)];
@@ -760,7 +785,7 @@ function init3D(){
       const sc=rnd(.75,1.75);
       m.compose(new THREE.Vector3(px,py,pz),q,new THREE.Vector3(sc,sc*rnd(.85,1.2),sc));
       inst.setMatrixAt(i,m);
-      inst.setColorAt(i,col.setHSL(rnd(.22,.32),rnd(.5,.72),rnd(.24,.46)));}
+      inst.setColorAt(i,col.setHSL(rnd(.22,.32),rnd(.52,.74),rnd(.30,.54)).convertSRGBToLinear());}
     inst.instanceMatrix.needsUpdate=true;
     if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
     inst.castShadow=true;gShrub.add(inst);leafCardCount+=N;
@@ -783,29 +808,29 @@ function init3D(){
       p.setY(i,yFar+(yNear-yFar)*t+Math.sin(p.getX(i)*.35+lz)*.07);}
     geo.computeVertexNormals();
     const tex=groundTex.clone();tex.needsUpdate=true;tex.repeat.set(rep,2);
-    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,roughness:1}));
+    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,color:lin(0xb2c09c),roughness:1}));
     mesh.position.set(0,0,zc);mesh.receiveShadow=true;return mesh;
   }
-  gSlope.add(slopeMesh(-10.6,6.4,-2.98,-2.28,9));
+  gSlope.add(slopeMesh(-9.7,5.4,-3.0,-2.62,9)); // Day2: dips to the water so the stream shows
   function reedBand(group,count,z0,z1,hMin,hMax,lMin,lMax){
     const inst=new THREE.InstancedMesh(bladeGeo(0.075,1.15,0.30),grassMat,count);
     const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
     for(let i=0;i<count;i++){
       const px=rnd(-24,24),pz=rnd(z0,z1);
-      const py=(group===gSlope?-2.62+ (pz+13.8)*0.05:-1.55+(pz+22)*0.14)+rnd(-.06,.06);
+      const py=(group===gSlope?-2.78+(pz+12.4)*0.06:-1.72+(pz+22.5)*0.13)+rnd(-.06,.06);
       e.set(rnd(-.16,.16),rnd(0,6.3),rnd(-.16,.16));q.setFromEuler(e);
-      let sc=rnd(hMin,hMax);if(group===gSlope&&Math.abs(px)<8.5)sc*=.52;
+      let sc=rnd(hMin,hMax);if(group===gSlope&&Math.abs(px)<9.5)sc*=.36; // keep the stream band open around the cube
       m.compose(new THREE.Vector3(px,py,pz),q,new THREE.Vector3(sc,sc*rnd(.8,1.3),sc));
       inst.setMatrixAt(i,m);
-      inst.setColorAt(i,col.setHSL(rnd(.21,.33),rnd(.45,.7),rnd(lMin,lMax)));}
+      inst.setColorAt(i,col.setHSL(rnd(.21,.33),rnd(.5,.74),rnd(lMin+.06,lMax+.08)).convertSRGBToLinear());}
     inst.instanceMatrix.needsUpdate=true;
     if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
     group.add(inst);return inst;
   }
-  reedBand(gSlope,850,-13.6,-8.6,.75,1.45,.17,.34);   // near-bank reeds
+  reedBand(gSlope,850,-12.6,-8.4,.7,1.3,.17,.34);   // near-bank reeds
   /* --- L4 stream: animated reflective water --- */
   const waterUniforms={uTime:{value:0}};
-  const water=new THREE.Mesh(new THREE.PlaneGeometry(76,4.4,1,1),
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(80,7.4,1,1),
     new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,
       uniforms:waterUniforms,
       vertexShader:'varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;' +
@@ -817,52 +842,59 @@ function init3D(){
           vec2 p=vec2(vW.x*1.4,vW.z*3.2);
           float flow=sin(p.x*2.1-uTime*1.6+sin(p.y*3.0+uTime*.7)*1.4)*.5+.5;
           float flow2=sin(p.x*5.3-uTime*2.6+p.y*4.0)*.5+.5;
-          vec3 deep=vec3(.13,.26,.24),sky=vec3(.62,.78,.86),leaf=vec3(.30,.48,.32);
-          vec3 c=mix(deep,sky,.55+.36*flow);
-          c=mix(c,leaf,.22*flow2);
-          float spark=step(.986,hash(floor(vec2(p.x*7.0-uTime*3.0,p.y*7.0))));
-          c+=vec3(1.0,.96,.82)*spark*.85;
-          float glint=pow(flow*flow2,3.0);c+=vec3(1.0,.93,.72)*glint*.35;
-          float edge=smoothstep(0.0,.16,vUv.y)*smoothstep(1.0,.84,vUv.y);
-          float haze=.16; // fog grading for this layer
-          c=mix(c,vec3(.73,.82,.71),haze);
-          gl_FragColor=vec4(c,.94*edge+.25*(1.0-edge));}`}));
-  water.rotation.set(-Math.PI/2,0,0.14);water.position.set(0,-2.12,-14.6);gStream.add(water);
+          vec3 deep=vec3(.10,.24,.24),sky=vec3(.74,.88,.93),leaf=vec3(.28,.47,.30);
+          vec3 c=mix(deep,sky,.68+.30*flow);
+          c=mix(c,leaf,.18*flow2);
+          float spark=step(.978,hash(floor(vec2(p.x*7.0-uTime*3.0,p.y*7.0))));
+          c+=vec3(1.0,.96,.82)*spark*.95;
+          float glint=pow(flow*flow2,3.0);c+=vec3(1.0,.93,.72)*glint*.5;
+          float sunpath=exp(-pow((vW.x-5.5)*.16,2.0))*pow(flow,2.0);
+          c+=vec3(1.0,.92,.68)*sunpath*.55; // sun glitter path on the water
+          float foam=smoothstep(.055,.0,abs(vUv.y-.045))+smoothstep(.055,.0,abs(vUv.y-.955));
+          c=mix(c,vec3(.94,.97,.94),clamp(foam,0.0,1.0)*.55*(0.6+0.4*sin(p.x*6.0-uTime*2.2)));
+          float edge=smoothstep(0.0,.10,vUv.y)*smoothstep(1.0,.90,vUv.y);
+          float haze=.10; // fog grading for this layer
+          c=mix(c,vec3(.70,.81,.70),haze);
+          gl_FragColor=vec4(c,.97*edge+.35*(1.0-edge));}`}));
+  water.rotation.set(-Math.PI/2,0,0.10);water.position.set(0,-1.92,-14.9);gStream.add(water);
   // stones along both banks
   {const N=130,inst=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.24,0),rockMat,N);
    const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
    for(let i=0;i<N;i++){const near=i%2===0;
-     const px=rnd(-26,26),pz=near?rnd(-13.5,-13.0):rnd(-16.9,-16.3);
+     const px=rnd(-28,28),pz=near?rnd(-12.5,-11.9):rnd(-19.0,-18.4);
      e.set(rnd(0,3),rnd(0,3),rnd(0,3));q.setFromEuler(e);
      const sc=rnd(.5,1.5);
-     m.compose(new THREE.Vector3(px,-2.24+rnd(0,.12),pz),q,new THREE.Vector3(sc,sc*.6,sc));
+     m.compose(new THREE.Vector3(px,-2.14+rnd(0,.12),pz),q,new THREE.Vector3(sc,sc*.6,sc));
      inst.setMatrixAt(i,m);}
    inst.instanceMatrix.needsUpdate=true;gStream.add(inst);}
   /* --- L5 opposite bank: rising grass slope + hedge --- */
-  gOpp.add(slopeMesh(-20.2,7.6,-2.22,-0.80,11));
-  reedBand(gOpp,1000,-22.6,-16.8,.8,1.6,.20,.38);
+  gOpp.add(slopeMesh(-22.0,7.6,-2.05,-0.80,11));
+  reedBand(gOpp,1000,-24.2,-18.6,.8,1.6,.20,.38);
   {const N=46,inst=new THREE.InstancedMesh(canopyGeos[0],
-     new THREE.MeshStandardMaterial({color:0x4d7a44,roughness:1,flatShading:true}),N);
+     new THREE.MeshStandardMaterial({color:lin(0x365c34),roughness:1}),N);
    const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
    for(let i=0;i<N;i++){const px=-30+i*1.35+rnd(-.3,.3);
      e.set(0,rnd(0,6.3),0);q.setFromEuler(e);
-     m.compose(new THREE.Vector3(px,-0.72+rnd(-.08,.1),-23.4+rnd(-.4,.4)),q,
-       new THREE.Vector3(rnd(.95,1.35),rnd(.55,.8),rnd(.8,1.1)));
+     const hy=-0.72+rnd(-.08,.1);
+     m.compose(new THREE.Vector3(px,hy,-23.4+rnd(-.4,.4)),q,
+       new THREE.Vector3(rnd(.8,1.1),rnd(.45,.65),rnd(.65,.9)));
+     crownCenters.push({g:gOpp,x:px,y:hy,z:-23.4,r:1.0,n:26,card:1.25});
      inst.setMatrixAt(i,m);
-     inst.setColorAt(i,col.setHSL(rnd(.24,.33),.42,rnd(.26,.4)));}
+     inst.setColorAt(i,col.setHSL(rnd(.24,.33),.5,rnd(.3,.46)).convertSRGBToLinear());}
    inst.instanceMatrix.needsUpdate=true;
    if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
    gOpp.add(inst);}
   /* --- L6 tree row behind the hedge (hazed crowns + bare winter trees) --- */
-  {const crownM=[0x5d8a58,0x6d9a62,0x4f7d52].map(c=>
-     new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true}));
+  {const crownM=[0x3d663f,0x477248,0x375e3c].map(c=>
+     new THREE.MeshStandardMaterial({color:lin(c),roughness:1}));
    for(let i=0;i<26;i++){const px=-34+i*2.7+rnd(-.8,.8),pz=rnd(-27.5,-25),h=rnd(4.6,7.6);
      const tr=new THREE.Mesh(trunkGeo,trunkMat);
      tr.scale.set(h*.11,h*.55,h*.11);tr.position.set(px,-1.15,pz);gRow.add(tr);
      if(i%4!==3){const cr=new THREE.Mesh(canopyGeos[i%3],crownM[i%3]);
-       const r=h*rnd(.30,.42);cr.scale.set(r,r*.85,r);
+       const r=h*rnd(.30,.42);cr.scale.set(r*.8,r*.68,r*.8);
        cr.position.set(px,-1.15+h*.78,pz);cr.rotation.y=rnd(0,6.3);gRow.add(cr);
-       swayers.push({obj:cr,phase:rnd(0,6.28),amp:.008,speed:rnd(.4,.7)});}
+       crownCenters.push({g:gRow,x:px,y:cr.position.y,z:pz,r:r,n:48,card:1.5});
+       swayers.push({obj:cr,phase:px*0.34+pz*0.20,amp:.008,speed:rnd(.4,.7)});}
      else{for(let b=0;b<4;b++){const br=new THREE.Mesh(branchGeo,trunkMat);
        br.scale.set(1.1,h*rnd(.3,.45),1.1);br.position.set(px,-1.15+h*.5,pz);
        br.rotation.z=rnd(-.85,.85);br.rotation.y=rnd(0,6.3);gRow.add(br);}}}}
@@ -872,18 +904,18 @@ function init3D(){
     for(let hx=-64;hx<=64;hx+=4)hillShape.lineTo(hx,1.6+Math.sin(hx*.11)*1.5+Math.sin(hx*.043+2)*2.1);
     hillShape.lineTo(64,-2.6);hillShape.closePath();
     const hill=new THREE.Mesh(new THREE.ShapeGeometry(hillShape),
-      new THREE.MeshBasicMaterial({color:new THREE.Color(0x4a7a52).lerp(new THREE.Color(0xb9d2b4),.34)}));
+      new THREE.MeshBasicMaterial({color:lin(0x4a7a52).lerp(lin(0xa8c6a4),.30)}));
     hill.position.z=-40;gFar.add(hill);
     // dense far canopy row: instanced crowns + trunks, hazed greens
     const N=90,inst=new THREE.InstancedMesh(canopyGeos[1],
-      new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),N);
+      new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),N);
     const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
     for(let i=0;i<N;i++){const px=-46+i*1.05+rnd(-.4,.4),pz=rnd(-38,-33),h=rnd(5.5,10.5);
       e.set(0,rnd(0,6.3),0);q.setFromEuler(e);
       const r=h*rnd(.34,.46);
       m.compose(new THREE.Vector3(px,-1.4+h*.72,pz),q,new THREE.Vector3(r,r*.88,r));
       inst.setMatrixAt(i,m);
-      inst.setColorAt(i,col.setHSL(rnd(.26,.36),rnd(.32,.48),rnd(.30,.44)).lerp(new THREE.Color(0xb9d2b4),.28));}
+      inst.setColorAt(i,col.setHSL(rnd(.26,.36),rnd(.4,.56),rnd(.26,.4)).lerp(lin(0xa8c6a4),.20));}
     inst.instanceMatrix.needsUpdate=true;
     if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
     gFar.add(inst);
@@ -902,14 +934,58 @@ function init3D(){
     while(px<72){px+=rnd(6,13);shape.lineTo(px,baseY+rnd(peak*.45,peak));}
     shape.lineTo(72,baseY);shape.closePath();
     const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),
-      new THREE.MeshBasicMaterial({color:new THREE.Color(color)
-        .lerp(new THREE.Color(0xb9d2b4),haze)}));
+      new THREE.MeshBasicMaterial({color:lin(color)
+        .lerp(lin(0xa8c6a4),haze)}));
     mesh.position.z=z;gMount.add(mesh);return mesh;
   }
-  ridge(-52,-2.5,27,0x547a68,.30);
-  ridge(-46,-2.5,20,0x406652,.16);
+  ridge(-52,-2.5,19,0x3d6350,.20);
+  ridge(-46,-2.5,14.5,0x2e5040,.08);
 
-  forest.traverse(o=>{if(o.material&&'envMapIntensity' in o.material)o.material.envMapIntensity=0.28;});
+  /* ===== Day2 canopy: veined leaf-card shells over every crown =====
+     inner shell dark/shadowed -> mid shell -> outer shell, sun side bright
+     yellow-green (backlit). One InstancedMesh per layer-group per material. */
+  let canopyCardCount=0;
+  {const canopyGeo=new THREE.PlaneGeometry(0.62,0.86,2,3);
+   const cp=canopyGeo.attributes.position;
+   for(let i=0;i<cp.count;i++){const px=cp.getX(i),py=cp.getY(i);
+     cp.setZ(i,-Math.abs(px)*0.34-Math.max(0,py)*0.16);}
+   canopyGeo.computeVertexNormals();
+   const byGroup=new Map();
+   for(const c of crownCenters){if(!c.n)continue;
+     if(!byGroup.has(c.g))byGroup.set(c.g,[]);
+     byGroup.get(c.g).push(c);}
+   const m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),e4=new THREE.Euler(),col4=new THREE.Color();
+   for(const [grp,centers] of byGroup){
+     const total=centers.reduce((a,c)=>a+c.n,0);
+     shrubMats.forEach((mat,mi)=>{
+       const inst=new THREE.InstancedMesh(canopyGeo,mat,Math.ceil(total/2)+centers.length);
+       let idx=0;
+       for(const c of centers){
+         for(let i=0;i<c.n;i++){
+           if((i+mi)%2)continue;
+           const shell=Math.random();           // 0 inner .. 1 outer
+           const th=rnd(0,6.28),ph=Math.acos(rnd(-0.85,1));
+           const rr=c.r*(0.78+0.44*shell);
+           const dx=Math.sin(ph)*Math.cos(th),dy=Math.cos(ph),dz=Math.sin(ph)*Math.sin(th);
+           const px=c.x+dx*rr,py=c.y+dy*rr*0.86,pz=c.z+dz*rr*0.72+c.r*0.22;
+           e4.set(rnd(-.6,.6)+dy*.3,rnd(-.65,.65)+dx*.35,rnd(-.9,.9));q4.setFromEuler(e4);
+           const sc=c.card*rnd(.8,1.45)*(0.85+0.35*shell);
+           m4.compose(new THREE.Vector3(px,py,pz),q4,new THREE.Vector3(sc,sc*rnd(.85,1.2),sc));
+           inst.setMatrixAt(idx,m4);
+           const sunSide=Math.max(0,dx*.55+dy*.75);        // sun from upper right
+           const light=0.20+0.22*shell+0.26*sunSide*shell+rnd(-.03,.05);
+           col4.setHSL(0.30-0.10*sunSide*shell+rnd(-.02,.02),rnd(.52,.74),Math.min(.62,light)).convertSRGBToLinear();
+           inst.setColorAt(idx,col4);idx++;
+         }
+       }
+       inst.count=idx;
+       inst.instanceMatrix.needsUpdate=true;
+       if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
+       grp.add(inst);canopyCardCount+=idx;leafCardCount+=idx;
+     });
+   }
+  }
+  forest.traverse(o=>{if(o.material&&'envMapIntensity' in o.material)o.material.envMapIntensity=0.14;});
   /* ---------- cube case + keycaps ---------- */
   const bump=noiseBumpTexture();
   const tilt=new THREE.Group();tilt.rotation.set(-0.19,0.26,0);scene.add(tilt);
@@ -1118,14 +1194,14 @@ function init3D(){
     shadow.material.opacity=0.30-Math.sin(t*1.4)*0.035;
     // gentle camera drift + layer parallax (depth)
     camera.position.x=Math.sin(t*0.14)*0.34;
-    camera.position.y=1.15+Math.sin(t*0.19+1.2)*0.14;
-    camera.lookAt(0,0.55,0);
+    camera.position.y=1.95+Math.sin(t*0.19+1.2)*0.14;
+    camera.lookAt(0,0.35,0);
     layers.far.position.x=-camera.position.x*0.10;
     layers.mid.position.x=-camera.position.x*0.28;
     layers.near.position.x=-camera.position.x*0.55;
     for(const dl of depthLayers){
       dl.g.position.x=-camera.position.x*dl.f;
-      dl.g.position.y=-(camera.position.y-1.15)*dl.f*0.55;}
+      dl.g.position.y=-(camera.position.y-1.95)*dl.f*0.55;}
     waterUniforms.uTime.value=t;
     for(const sm of shrubMats)if(sm.userData.shader){
       sm.userData.shader.uniforms.uTime.value=t;
@@ -1135,7 +1211,8 @@ function init3D(){
       s.obj.rotation.x=Math.cos(t*s.speed*0.83+s.phase)*s.amp*0.6*gust;
     }
     if(grassMat.userData.shader){grassMat.userData.shader.uniforms.uTime.value=t;grassMat.userData.shader.uniforms.uGust.value=gust;}
-    for(const sh of shafts)sh.m.material.opacity=0.045+0.035*(0.5+0.5*Math.sin(t*0.4+sh.phase))*gust;
+    for(const sh of shafts){sh.m.material.uniforms.uT.value=t;
+      sh.m.material.uniforms.uO.value=(0.05+0.075*Math.pow(0.5+0.5*Math.sin(t*0.85+sh.phase*2.2),2.0))*gust;}
     motes.rotation.y=t*0.012;motes.position.y=Math.sin(t*0.3)*0.18;
     for(const b of bokeh){
       b.sp.position.x=b.baseX-camera.position.x*1.15+Math.sin(t*0.35+b.phase)*0.22*gust;
@@ -1194,6 +1271,9 @@ function init3D(){
     capDepth:n=>caps[n].baseZ-caps[n].capGroup.position.z,
     forest:{trees:treeCount,leaves:LEAVES,swayers:swayers.length,branches:branchCount,grass:GRASS,ferns:FERNS,groundH:(x,z)=>groundH(x,z),
       depthLayers:depthLayers.map(d=>({name:d.name,f:d.f,x:()=>d.g.position.x})),leafCards:leafCardCount,
+      canopyCards:canopyCardCount,shafts:shafts.length,fogDensity:scene.fog.density,
+      stream:{w:80,depth:7.4,y:water.position.y,z:water.position.z},
+      gustWave:(x,z,t)=>Math.pow(0.5+0.5*Math.sin(x*0.42+z*0.30-t*2.35),2),
       waterTime:()=>waterUniforms.uTime.value,
       leafY:i=>leafState[i].y,landed:()=>leafState.filter(l=>l.landed).length,
       drawCalls:()=>renderer.info.render.calls,triangles:()=>renderer.info.render.triangles},
