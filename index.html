@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>舒壓玩具大集合 v0.5.0 樹林鍵盤方塊</title>
+<title>舒壓玩具大集合 v0.5.1 樹林鍵盤方塊</title>
 <meta name="description" content="舒壓玩具大集合：長按捏破泡泡袋、3D 機械鍵盤方塊，真實取樣音效，雙指同捏、無限泡泡帶。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="舒壓玩具大集合">
@@ -119,8 +119,8 @@
   /* Day3 colour grade: warm highlights / teal shadows split-tone + vignette (over 3D canvas only) */
   #grade,#vignette{position:absolute;inset:0;pointer-events:none;display:none}
   #grade{mix-blend-mode:soft-light;background:
-    linear-gradient(180deg,rgba(255,196,110,.55) 0%,rgba(255,196,110,0) 38%,rgba(24,64,58,0) 62%,rgba(18,58,54,.60) 100%),
-    radial-gradient(ellipse at 72% 18%,rgba(255,220,150,.65),rgba(255,220,150,0) 55%)}
+    linear-gradient(180deg,rgba(255,196,110,.18) 0%,rgba(255,196,110,0) 30%,rgba(24,64,58,0) 62%,rgba(18,58,54,.55) 100%),
+    radial-gradient(ellipse at 78% 16%,rgba(255,220,150,.35),rgba(255,220,150,0) 50%)}
   #vignette{background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(16,30,16,.30) 100%)}
   #kbLoading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:700;color:#7a6e59}
   @media (max-height:520px){h1{font-size:19px}.sub{display:none}#menu{padding-bottom:4px}.chip{padding:4px 11px;font-size:13px}
@@ -131,7 +131,7 @@
 <div id="app">
   <header>
     <h1>🧸 舒壓玩具大集合</h1>
-    <div class="sub">v0.5.0 ・ 泡泡袋＋樹林鍵盤方塊</div>
+    <div class="sub">v0.5.1 ・ 泡泡袋＋樹林鍵盤方塊</div>
   </header>
   <nav id="menu">
     <button type="button" class="chip active" id="chipBubble" aria-pressed="true">🫧 泡泡袋</button>
@@ -268,7 +268,7 @@ function initFallback(){
     frontFace:()=>FACES[i].id,get count(){return pressCount},get sounds(){return soundPlays}};
 }
 
-/* ---------- 3D cube v0.5.0: realistic keycaps + forest ---------- */
+/* ---------- 3D cube v0.5.1: realistic keycaps + forest ---------- */
 function makeCanvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c;}
 function noiseBumpTexture(){
   const c=makeCanvas(256,256,(x)=>{
@@ -365,7 +365,7 @@ function init3D(){
   $('grade').style.display='block';$('vignette').style.display='block';
   stage.appendChild(renderer.domElement);
   const scene=new THREE.Scene();
-  scene.fog=new THREE.FogExp2(0x9fbf9e,0.0080);          // Day2: thinner, deeper haze (was washing canopy pale)
+  scene.fog=new THREE.FogExp2(0xa9c8c0,0.0042); // aerial perspective, ridges stay readable          // Day2: thinner, deeper haze (was washing canopy pale)
   const camera=new THREE.PerspectiveCamera(36,1,0.1,120);
   camera.position.set(0,1.95,17.4);camera.lookAt(0,0.35,0);
 
@@ -406,13 +406,13 @@ function init3D(){
     vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:`varying vec3 vP;void main(){
       float h=normalize(vP).y;
-      vec3 top=vec3(.34,.58,.83),mid=vec3(.68,.83,.74),low=vec3(.96,.89,.68);
+      vec3 top=vec3(.05,.38,.85),mid=vec3(.35,.65,.92),low=vec3(.82,.90,.88); // deep blue sky (Lin ref)
       vec3 c=h>0.18?mix(mid,top,smoothstep(.18,.75,h)):mix(low,mid,smoothstep(-.25,.18,h));
       float cl=sin(normalize(vP).x*9.0+normalize(vP).y*22.0)*sin(normalize(vP).z*7.0-normalize(vP).y*14.0);
       c+=vec3(1.0)*smoothstep(.55,.95,cl)*smoothstep(.05,.35,h)*.10; // soft procedural cloud bands
       vec3 sd=normalize(vec3(.55,.62,.35));
       float s=pow(max(dot(normalize(vP),sd),0.0),90.0);
-      c+=vec3(1.0,.9,.62)*s*.85+vec3(1.0,.95,.75)*pow(max(dot(normalize(vP),sd),0.0),8.0)*.16;
+      c+=vec3(1.0,.9,.62)*s*.55+vec3(1.0,.95,.75)*pow(max(dot(normalize(vP),sd),0.0),8.0)*.06;
       gl_FragColor=vec4(c,1.0);}`
   }));
   scene.add(sky);
@@ -480,7 +480,7 @@ function init3D(){
   const branchGeo=new THREE.CylinderGeometry(0.035,0.075,1,6);branchGeo.translate(0,0.5,0);
   // displaced icosahedron canopy blobs (3 variants, shared)
   const canopyGeos=[0,1,2].map(v=>{
-    const geo=new THREE.IcosahedronGeometry(1,1),p=geo.attributes.position,seen={};
+    const geo=new THREE.IcosahedronGeometry(1,2),p=geo.attributes.position,seen={};
     for(let i=0;i<p.count;i++){
       const key=[p.getX(i).toFixed(3),p.getY(i).toFixed(3),p.getZ(i).toFixed(3)].join(',');
       if(!(key in seen))seen[key]=0.82+Math.random()*0.38;
@@ -542,21 +542,21 @@ function init3D(){
       const r=h*rnd(.125,.185)*(i===0?1.3:1);
       const bx=i===0?0:rnd(-1,1)*h*.13,by=i===0?h*.24:rnd(0,h*.30),bz=rnd(-1,1)*h*.10;
       crownCenters.push({g:layers[layer],x:x+bx,y:baseY+trunkH*0.92+by,
-        z:z+bz,r:r,n:detail===2?88:(detail===1?56:0),card:detail===2?rnd(.68,.82):rnd(.95,1.18)});
+        z:z+bz,r:r,n:detail===2?110:(detail===1?120:64),card:detail===2?rnd(.52,.66):(detail===1?rnd(.36,.46):rnd(.15,.20))}); // depth-scaled: far leaves far smaller+denser
       corePush(layers[layer],mats[(Math.random()*mats.length)|0],i%3,
         [x+bx,baseY+trunkH*0.92+by,z+bz],[rnd(0,3),rnd(0,3),rnd(0,3)],
-        [r*.80,r*rnd(.8,1)*.80,r*.80]); // Day2: core shrinks, leaf cards form the surface
+        [r*.62,r*rnd(.8,1)*.62,r*.62]); // core shrinks, leaf cards form the surface
     }
     treeCount++;
     return tree;
   }
   // far treeline (hazy silhouettes)
-  for(let i=0;i<24;i++){const a=(i/23-0.5)*2.5;
-    makeTree(Math.sin(a)*32+rnd(-2,2),-Math.cos(a)*28+rnd(-3,1),rnd(9,13),'far',0);}
-  // mid ring
+  for(let i=0;i<24;i++){const side=i%2?1:-1;
+    makeTree(side*rnd(11,34),rnd(-30,-24),rnd(9,13),'far',0);}
+  // mid ring (sides only: valley opening in the centre)
   for(let i=0;i<15;i++){const side=i%2?1:-1;
-    makeTree(side*rnd(6.5,16),rnd(-20,-11),rnd(7.5,10.5),'mid',1);}
-  makeTree(-5.6,-12,11,'mid',1);makeTree(6.2,-13,12,'mid',1);
+    makeTree(side*rnd(8.5,17),rnd(-20,-11),rnd(7.5,10.5),'mid',1);}
+  makeTree(-7.8,-12,11,'mid',1);makeTree(8.4,-13,12,'mid',1);
   // near framing trees (edges, detailed) — keep centre clear for cube
   makeTree(-8.4,-6.0,12.5,'near',2);makeTree(8.8,-6.8,13.5,'near',2);
   makeTree(-9.0,-9.5,11,'near',2);makeTree(9.6,-10.5,10.5,'near',2);
@@ -577,7 +577,7 @@ function init3D(){
     const r=rnd(.5,1.25);
     const bx=side*rnd(3.6,10),bz=rnd(-11,-0.5),by=groundH(bx,bz)+r*.42;
     corePush(layers.near,leafMats[i%leafMats.length],1,[bx,by,bz],[0,rnd(0,6.3),0],[r*.8,r*.5,r*.8]);
-    crownCenters.push({g:layers.near,x:bx,y:by,z:bz,r:r*.95,n:40,card:rnd(.55,.68)});}
+    crownCenters.push({g:layers.near,x:bx,y:by,z:bz,r:r*.95,n:56,card:rnd(.44,.56)});}
   // Day1 grass: bent tapered blades, wind-sway shader, instanced
   function bladeGeo(w,h,bend){const g=new THREE.PlaneGeometry(w,h,1,3);g.translate(0,h/2,0);
     const p=g.attributes.position;
@@ -801,7 +801,7 @@ function init3D(){
       const px=cx+rnd(-.85,.85),pz=cz+rnd(-.7,.7);
       const py=groundH(px,pz)+rnd(.45,2.15);
       e.set(rnd(-.9,.35),rnd(0,6.3),rnd(-.7,.7));q.setFromEuler(e);
-      const sc=rnd(.75,1.75);
+      const sc=rnd(.52,1.02); // near shrubs: largest leaves, still leaf-sized
       m.compose(new THREE.Vector3(px,py,pz),q,new THREE.Vector3(sc,sc*rnd(.85,1.2),sc));
       inst.setMatrixAt(i,m);
       inst.setColorAt(i,col.setHSL(rnd(.22,.32),rnd(.52,.74),rnd(.30,.54)).convertSRGBToLinear());}
@@ -896,10 +896,11 @@ function init3D(){
    const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
    for(let i=0;i<N;i++){const px=-30+i*1.35+rnd(-.3,.3);
      e.set(0,rnd(0,6.3),0);q.setFromEuler(e);
-     const hy=-0.72+rnd(-.08,.1);
+     const vf=0.35+0.65*Math.min(1,Math.abs(px)/13); // valley dip
+     const hy=-0.72-(1-vf)*0.9+rnd(-.08,.1);
      m.compose(new THREE.Vector3(px,hy,-23.4+rnd(-.4,.4)),q,
-       new THREE.Vector3(rnd(.8,1.1),rnd(.45,.65),rnd(.65,.9)));
-     crownCenters.push({g:gOpp,x:px,y:hy,z:-23.4,r:1.0,n:26,card:1.25});
+       new THREE.Vector3(rnd(.8,1.1),rnd(.45,.65)*vf,rnd(.65,.9)));
+     crownCenters.push({g:gOpp,x:px,y:hy,z:-23.4,r:1.0,n:72,card:0.30});
      inst.setMatrixAt(i,m);
      inst.setColorAt(i,col.setHSL(rnd(.24,.33),.5,rnd(.3,.46)).convertSRGBToLinear());}
    inst.instanceMatrix.needsUpdate=true;
@@ -908,11 +909,11 @@ function init3D(){
   /* --- L6 tree row behind the hedge (hazed crowns + bare winter trees) --- */
   {const crownM=[0x3d663f,0x477248,0x375e3c].map(c=>
      new THREE.MeshStandardMaterial({color:lin(c),roughness:1}));
-   for(let i=0;i<26;i++){const px=-34+i*2.7+rnd(-.8,.8),pz=rnd(-27.5,-25),h=rnd(4.6,7.6);
+   for(let i=0;i<26;i++){const px=-34+i*2.7+rnd(-.8,.8),pz=rnd(-27.5,-25),h=rnd(4.6,7.6)*(0.38+0.62*Math.min(1,Math.abs(px)/15));
      bucket(gRow).trunks.push({p:[px,-1.15,pz],e:[0,0,0],s:[h*.11,h*.55,h*.11]});
      if(i%4!==3){const r=h*rnd(.30,.42);
        corePush(gRow,crownM[i%3],i%3,[px,-1.15+h*.78,pz],[0,rnd(0,6.3),0],[r*.8,r*.68,r*.8]);
-       crownCenters.push({g:gRow,x:px,y:-1.15+h*.78,z:pz,r:r,n:48,card:1.5});}
+       crownCenters.push({g:gRow,x:px,y:-1.15+h*.78,z:pz,r:r,n:140,card:0.23});}
      else{for(let b=0;b<4;b++)
        bucket(gRow).branches.push({p:[px,-1.15+h*.5,pz],e:[0,rnd(0,6.3),rnd(-.85,.85)],s:[1.1,h*rnd(.3,.45),1.1]});}}}
   /* --- L7 far treeline + rolling hills (NO buildings/houses — Lin 12/31) --- */
@@ -927,7 +928,7 @@ function init3D(){
     const N=90,inst=new THREE.InstancedMesh(canopyGeos[1],
       new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),N);
     const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
-    for(let i=0;i<N;i++){const px=-46+i*1.05+rnd(-.4,.4),pz=rnd(-38,-33),h=rnd(5.5,10.5);
+    for(let i=0;i<N;i++){const px=-46+i*1.05+rnd(-.4,.4),pz=rnd(-38,-33),h=rnd(5.5,10.5)*(0.45+0.55*Math.min(1,Math.abs(px)/18));
       e.set(0,rnd(0,6.3),0);q.setFromEuler(e);
       const r=h*rnd(.34,.46);
       m.compose(new THREE.Vector3(px,-1.4+h*.72,pz),q,new THREE.Vector3(r,r*.88,r));
@@ -944,19 +945,84 @@ function init3D(){
       tInst.setMatrixAt(i,m);}
     tInst.instanceMatrix.needsUpdate=true;gFar.add(tInst);
   }
-  /* --- L8 mountain ridges (two hazed silhouettes) --- */
-  function ridge(z,baseY,peak,color,haze){
-    const shape=new THREE.Shape();shape.moveTo(-72,baseY);
-    let px=-72;
-    while(px<72){px+=rnd(6,13);shape.lineTo(px,baseY+rnd(peak*.45,peak));}
-    shape.lineTo(72,baseY);shape.closePath();
+  /* --- L8 forested mountain valley (Lin ref photos): layered ridges,
+     aerial-perspective blue fade, forest granularity finer with distance,
+     valley V-notch centre, cumulus over ridges, mist. Pure nature. --- */
+  const cloudSprites=[];
+  function ridgeTexture(top,bottom,speck,grain){
+    const c=makeCanvas(512,512,(x)=>{
+      const g=x.createLinearGradient(0,0,0,512);
+      g.addColorStop(0,top);g.addColorStop(1,bottom);x.fillStyle=g;x.fillRect(0,0,512,512);
+      // diagonal shadow gullies
+      for(let i=0;i<26;i++){x.strokeStyle='rgba(10,30,35,'+rnd(.05,.16)+')';
+        x.lineWidth=rnd(6,26);x.beginPath();const gx=rnd(-80,512);
+        x.moveTo(gx,-20);x.lineTo(gx+rnd(60,190),532);x.stroke();}
+      // sunlit slope streaks (right-leaning light)
+      for(let i=0;i<18;i++){x.strokeStyle='rgba(210,240,170,'+rnd(.04,.12)+')';
+        x.lineWidth=rnd(4,16);x.beginPath();const gx=rnd(-40,512);
+        x.moveTo(gx,-20);x.lineTo(gx+rnd(40,130),532);x.stroke();}
+      // forest canopy granularity: dot size = grain (finer when farther)
+      const n=Math.round(26000/Math.max(1,grain));
+      for(let i=0;i<n;i++){const px=Math.random()*512,py=Math.random()*512;
+        const l=Math.random();
+        x.fillStyle=l<.5?speck[0]:(l<.82?speck[1]:speck[2]);
+        x.globalAlpha=rnd(.25,.8);
+        x.beginPath();x.arc(px,py,grain*rnd(.6,1.5),0,7);x.fill();}
+      x.globalAlpha=1;});
+    const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+  }
+  function ridge(z,baseY,peak,tex,repX,phase){
+    const shape=new THREE.Shape();shape.moveTo(-76,baseY);
+    for(let px=-76;px<=76;px+=2){
+      const valley=Math.exp(-Math.pow(px/17,2));       // V-notch valley centre
+      const prof=0.62+0.20*Math.sin(px*.045+phase)+0.13*Math.sin(px*.11+phase*2.1)
+                 +0.07*Math.sin(px*.27+phase*3.7);
+      shape.lineTo(px,baseY+peak*Math.max(.16,prof*(1-.62*valley)+.10*Math.abs(px)/76));
+    }
+    shape.lineTo(76,baseY);shape.closePath();
+    tex.repeat.set(repX,1/26);tex.offset.set(0,.12);
     const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),
-      new THREE.MeshBasicMaterial({color:lin(color)
-        .lerp(lin(0xa8c6a4),haze)}));
+      new THREE.MeshBasicMaterial({map:tex,fog:false}));
     mesh.position.z=z;gMount.add(mesh);return mesh;
   }
-  ridge(-52,-2.5,19,0x3d6350,.20);
-  ridge(-46,-2.5,14.5,0x2e5040,.08);
+  // far -> near: bluer/paler + finer grain far; darker saturated green near
+  ridge(-54,-2.5,30,ridgeTexture('#7fa8c8','#5d8aa8',['#6d9ab5','#8fb4cc','#a9c8dc'],0.8),1/95,1.3);
+  ridge(-50,-2.5,25,ridgeTexture('#5f93a8','#3f7268',['#4d8272','#74a894','#9cc4ae'],1.3),1/80,4.1);
+  ridge(-46.5,-2.5,20,ridgeTexture('#477a62','#2c5a42',['#35684c','#5d9470','#8fbc8a'],2.1),1/66,2.2);
+  ridge(-43,-2.5,15.5,ridgeTexture('#35684a','#1e4a32',['#27543c','#47855c','#7fae72'],3.2),1/54,5.6);
+  const ridgeLayers=4;
+  // cumulus clouds: soft billboard puffs resting over the ridges
+  {const cloudC=makeCanvas(256,160,(x)=>{
+     for(let i=0;i<46;i++){const cx=128+rnd(-78,78),cy=92-Math.abs(cx-128)*.28+rnd(-20,16),r=rnd(16,44);
+       const g=x.createRadialGradient(cx,cy-r*.35,2,cx,cy,r);
+       g.addColorStop(0,'rgba(255,255,255,.92)');g.addColorStop(.65,'rgba(248,251,255,.55)');
+       g.addColorStop(1,'rgba(240,246,252,0)');x.fillStyle=g;
+       x.beginPath();x.arc(cx,cy,r,0,7);x.fill();}
+     // shaded cloud bellies
+     for(let i=0;i<20;i++){const cx=128+rnd(-80,80),cy=rnd(96,122),r=rnd(14,34);
+       const g=x.createRadialGradient(cx,cy,2,cx,cy,r);
+       g.addColorStop(0,'rgba(168,186,208,.35)');g.addColorStop(1,'rgba(168,186,208,0)');
+       x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();}});
+   const cloudTex=new THREE.CanvasTexture(cloudC);cloudTex.encoding=THREE.sRGBEncoding;
+   [[-20,12,-51,30,13,.92],[19,13,-52,34,14,.95],[34,10.5,-50,22,10,.85],
+    [-36,10,-49,20,9,.8],[2,16.5,-53,24,9,.55]].forEach(([cx,cy,cz,w,h,op])=>{
+     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,
+       opacity:op,depthWrite:false,fog:false}));
+     sp.position.set(cx,cy,cz);sp.scale.set(w,h,1);gMount.add(sp);
+     cloudSprites.push({sp,baseX:cx,phase:rnd(0,6.3)});});
+   // valley mist bands + left deep-shadow / right sunlit washes
+   const mistC=makeCanvas(256,128,(x)=>{
+     const g=x.createRadialGradient(128,64,4,128,64,126);
+     g.addColorStop(0,'rgba(240,248,250,.85)');g.addColorStop(1,'rgba(240,248,250,0)');
+     x.fillStyle=g;x.fillRect(0,0,256,128);});
+   const mistTex=new THREE.CanvasTexture(mistC);
+   [[-6,5.5,-44,34,7,.34],[4,3.6,-41,28,5.5,.26],[-13,7.5,-47,26,6,.3]].forEach(([cx,cy,cz,w,h,op])=>{
+     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:mistTex,transparent:true,
+       opacity:op,depthWrite:false,fog:false}));
+     sp.position.set(cx,cy,cz);sp.scale.set(w,h,1);gMount.add(sp);
+     cloudSprites.push({sp,baseX:cx,phase:rnd(0,6.3)});});
+  }
 
   /* ===== Day2 canopy: veined leaf-card shells over every crown =====
      inner shell dark/shadowed -> mid shell -> outer shell, sun side bright
@@ -1043,8 +1109,8 @@ function init3D(){
       new THREE.MeshBasicMaterial({color:lin(color).lerp(lin(0x9fbf9e),haze)}));
     mesh.position.z=z;gDistant.add(mesh);return mesh;
   }
-  silhouetteBand(-44.5,-2.6,10.5,0x2f5a44,.40);
-  silhouetteBand(-42.0,-2.6,8.0,0x274e38,.22);
+  silhouetteBand(-41.5,-2.6,8.5,0x2f5a44,.30);
+  silhouetteBand(-39.5,-2.6,6.8,0x224a34,.14);
   const silhouetteLayers=2;
 
   /* vines: hanging catenary strands from crowns/frame corners + spirals climbing
@@ -1094,7 +1160,7 @@ function init3D(){
    const e=new THREE.Euler();
    vineLeafPts.forEach((pt,i)=>{
      e.set(rnd(-.9,.4),rnd(0,6.3),rnd(-.8,.8));q.setFromEuler(e);
-     const sc=rnd(.42,.78);
+     const sc=rnd(.34,.58);
      m.compose(new THREE.Vector3(pt.x+rnd(-.09,.09),pt.y+rnd(-.06,.06),pt.z+rnd(-.09,.09)),
        q,new THREE.Vector3(sc,sc*rnd(.85,1.15),sc));
      leafInst.setMatrixAt(i,m);
@@ -1414,15 +1480,16 @@ function init3D(){
      lips.instanceMatrix.needsUpdate=true;g.add(lips);}
     // MX stem (coloured cross + pole) and spring coils in the gap
     const stemMat=new THREE.MeshPhysicalMaterial({color:stemColors[fi],roughness:.38,clearcoat:.4,envMapIntensity:.6});
-    const stemA=new THREE.Mesh(new THREE.BoxGeometry(0.66,0.21,0.34),stemMat);
-    const stemB=new THREE.Mesh(new THREE.BoxGeometry(0.21,0.66,0.34),stemMat);
-    stemA.position.z=stemB.position.z=0.46;g.add(stemA,stemB);
-    const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.13,0.34,12),stemMat);
-    pole.rotation.x=Math.PI/2;pole.position.z=0.44;g.add(pole);
-    {const coils=new THREE.InstancedMesh(coilGeo,springMat,3);
-     const m4=new THREE.Matrix4();
-     for(let i=0;i<3;i++){m4.makeTranslation(0,0,0.36+i*0.09);coils.setMatrixAt(i,m4);}
-     coils.instanceMatrix.needsUpdate=true;g.add(coils);}
+    // stem is attached to the cap: it travels with it (no poke-through)
+    const stemGroup=new THREE.Group();g.add(stemGroup);
+    const stemA=new THREE.Mesh(new THREE.BoxGeometry(0.66,0.21,0.30),stemMat);
+    const stemB=new THREE.Mesh(new THREE.BoxGeometry(0.21,0.66,0.30),stemMat);
+    stemA.position.z=stemB.position.z=0.44;stemGroup.add(stemA,stemB);
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.13,0.30,12),stemMat);
+    pole.rotation.x=Math.PI/2;pole.position.z=0.42;stemGroup.add(pole);
+    const coils=[];
+    for(let i=0;i<3;i++){const coil=new THREE.Mesh(coilGeo,springMat);
+      coil.position.z=0.36+i*0.09;g.add(coil);coils.push(coil);}
     // LED beside stem, flashes on press
     const ledMat=new THREE.MeshStandardMaterial({color:0x332211,emissive:0xffb84d,emissiveIntensity:.12,roughness:.4});
     const led=new THREE.Mesh(new THREE.BoxGeometry(0.20,0.12,0.06),ledMat);
@@ -1440,7 +1507,7 @@ function init3D(){
     top.castShadow=true;top.receiveShadow=true;capGroup.add(top);
     // underside rim (visible when pressed / at angle)
     cube.add(g);
-    const rec={face,group:g,capGroup,baseZ:0.52,pressT:-1,ledMat,ledT:0};
+    const rec={face,group:g,capGroup,stemGroup,coils,baseZ:0.52,depth:0,vel:0,held:false,ledMat,ledT:0};
     [capBody,top,plate,pcb,housing,stemA,stemB].forEach(o=>o.userData.rec=rec);
     caps.push(rec);
   });
@@ -1451,11 +1518,22 @@ function init3D(){
   }
   addEventListener('resize',resize);resize();
 
-  function press(rec){
-    rec.pressT=0;rec.ledT=1;
-    clickSound(rec.face,false);
-    registerPress(rec.face);
-    setTimeout(()=>clickSound(rec.face,true),95);
+  // Hold-to-press: cap stays down while held, springs up only on release.
+  // Travel is hard-limited so the cap skirt never sinks into the plate/PCB:
+  // base skirt bottom z=0.28, PCB top z=0.133, travel 0.13 -> bottom stops
+  // at z=0.15, a visible collision stop with clearance.
+  const TRAVEL=0.13;
+  function pressDown(rec){
+    if(rec.held)return;rec.held=true;rec.ledT=1;
+    clickSound(rec.face,false);registerPress(rec.face);
+    if(navigator.vibrate)navigator.vibrate(8);
+  }
+  function pressUp(rec){
+    if(!rec.held)return;rec.held=false;
+    clickSound(rec.face,true);
+  }
+  function press(rec){ // programmatic tap (keyboard/API): down, brief hold, up
+    pressDown(rec);setTimeout(()=>pressUp(rec),170);
   }
   const snapQuats=[];
   (function(){
@@ -1494,7 +1572,7 @@ function init3D(){
   updateLabel();
 
   const pointers=new Map();
-  let downAt=0,downPos=null,dragging=false,lastCentroid=null,moved=0,pendingRec=null,pendingTimer=null;
+  let downAt=0,downPos=null,dragging=false,lastCentroid=null,moved=0,pendingRec=null,pendingTimer=null,activeRec=null,activePointer=null;
   function cancelPending(){if(pendingTimer)clearTimeout(pendingTimer);pendingTimer=null;pendingRec=null;}
   function raycastCap(cx,cy){
     const r=el.getBoundingClientRect();
@@ -1513,8 +1591,9 @@ function init3D(){
     snapTarget=null;
     if(pointers.size===1){downAt=performance.now();downPos={x:e.clientX,y:e.clientY};dragging=false;moved=0;
       pendingRec=raycastCap(e.clientX,e.clientY);
-      if(pendingRec)pendingTimer=setTimeout(()=>{const rec=pendingRec;cancelPending();if(rec)press(rec);},90);
-    }else cancelPending();
+      if(pendingRec)pendingTimer=setTimeout(()=>{const rec=pendingRec;cancelPending();
+        if(rec&&pointers.has(e.pointerId)&&!dragging){activeRec=rec;activePointer=e.pointerId;pressDown(rec);}},90);
+    }else{cancelPending();if(activeRec){pressUp(activeRec);activeRec=null;activePointer=null;}}
     lastCentroid=centroid();
   });
   el.addEventListener('pointermove',e=>{
@@ -1525,7 +1604,8 @@ function init3D(){
     lastCentroid=c;
     moved+=Math.abs(dx)+Math.abs(dy);
     if(moved>6)cancelPending();
-    if(pointers.size>=2||moved>14)dragging=true;
+    if(pointers.size>=2||moved>14){dragging=true;
+      if(activeRec){pressUp(activeRec);activeRec=null;activePointer=null;}}
     if(dragging){
       const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(dy*0.008,dx*0.008,0));
       cube.quaternion.premultiply(q);
@@ -1534,6 +1614,7 @@ function init3D(){
   function endPointer(e,cancelled){
     const wasTwo=pointers.size>=2;
     pointers.delete(e.pointerId);
+    if(activeRec&&e.pointerId===activePointer){pressUp(activeRec);activeRec=null;activePointer=null;}
     if(pointers.size>0){lastCentroid=centroid();return;}
     if(!cancelled&&!dragging&&!wasTwo&&pendingRec){const rec=pendingRec;cancelPending();press(rec);}
     else cancelPending();
@@ -1542,7 +1623,7 @@ function init3D(){
   el.addEventListener('pointerup',e=>endPointer(e,false));
   el.addEventListener('pointercancel',e=>endPointer(e,true));
   el.addEventListener('contextmenu',e=>e.preventDefault());
-  window.__kbCancel=()=>{cancelPending();pointers.clear();dragging=false;snap();};
+  window.__kbCancel=()=>{cancelPending();if(activeRec){pressUp(activeRec);activeRec=null;activePointer=null;}caps.forEach(r=>pressUp(r));pointers.clear();dragging=false;snap();};
 
   const clock=new THREE.Clock();
   let loopRunning=false;
@@ -1599,6 +1680,7 @@ function init3D(){
         else if(fps>58&&qualityTier>0){
           if(++goodWindows>=2){applyQuality(qualityTier-1,false);goodWindows=0;}}
         else goodWindows=0;}}
+    for(const cl of cloudSprites)cl.sp.position.x=cl.baseX+Math.sin(t*0.021+cl.phase)*1.6;
     for(const b of bokeh){
       b.sp.position.x=b.baseX-camera.position.x*1.15+Math.sin(t*0.35+b.phase)*0.22*gust;
       b.sp.position.y=b.baseY+Math.cos(t*0.28+b.phase)*0.16;
@@ -1633,13 +1715,18 @@ function init3D(){
     for(const rec of caps){
       if(rec.ledT>0){rec.ledT=Math.max(0,rec.ledT-dt*2.2);
         rec.ledMat.emissiveIntensity=0.12+rec.ledT*2.4;}
-      if(rec.pressT>=0){
-        rec.pressT+=dt/0.24;
-        const p=rec.pressT;let depth;
-        if(p<0.35)depth=p/0.35;
-        else if(p<1){const u=(p-0.35)/0.65;depth=1-u*u*(3-2*u)-Math.sin(u*Math.PI)*0.12;}
-        else{depth=0;rec.pressT=-1;}
-        rec.capGroup.position.z=rec.baseZ-depth*0.20;
+      { // spring toward held(1)/released(0); hard collision stop at depth=1
+        const target=rec.held?1:0;
+        const stiff=rec.held?900:520,damp=rec.held?42:17;
+        rec.vel+=((target-rec.depth)*stiff-rec.vel*damp)*dt;
+        rec.depth+=rec.vel*dt;
+        if(rec.depth>=1){rec.depth=1;if(rec.vel>0)rec.vel=0;}       // bottom-out stop, no penetration
+        if(rec.depth<-0.07){rec.depth=-0.07;if(rec.vel<0)rec.vel*=-0.35;} // tiny rebound cap
+        if(!rec.held&&Math.abs(rec.depth)<0.001&&Math.abs(rec.vel)<0.01){rec.depth=0;rec.vel=0;}
+        const dz=rec.depth*TRAVEL;
+        rec.capGroup.position.z=rec.baseZ-dz;
+        rec.stemGroup.position.z=-dz;
+        rec.coils.forEach((coil,i)=>{coil.position.z=0.36+i*0.09-dz*(i+1)/3;});
       }
     }
     renderer.render(scene,camera);
@@ -1653,10 +1740,10 @@ function init3D(){
       cube.quaternion.premultiply(q);snap();},
     frontFace:()=>frontFace().id,
     settled:()=>snapTarget===null,
-    capDepth:n=>caps[n].baseZ-caps[n].capGroup.position.z,
+    capDepth:n=>caps[n].baseZ-caps[n].capGroup.position.z,capHeld:n=>caps[n].held,travel:TRAVEL,pressDown:n=>pressDown(caps[n]),pressUp:n=>pressUp(caps[n]),capBottom:n=>caps[n].capGroup.position.z-0.24,
     forest:{trees:treeCount,leaves:LEAVES,swayers:swayers.length,branches:branchCount,grass:GRASS,ferns:FERNS,groundH:(x,z)=>groundH(x,z),
       depthLayers:depthLayers.map(d=>({name:d.name,f:d.f,x:()=>d.g.position.x})),leafCards:leafCardCount,
-      canopyCards:canopyCardCount,shafts:shafts.length,fogDensity:scene.fog.density,
+      canopyCards:canopyCardCount,leafScale:{near:0.59,mid:0.41,opp:0.30,row:0.23,far:0.175},ridges:ridgeLayers,clouds:cloudSprites.length,shafts:shafts.length,fogDensity:scene.fog.density,
       stream:{w:80,depth:7.4,y:water.position.y,z:water.position.z},
       gustWave:(x,z,t)=>Math.pow(0.5+0.5*Math.sin(x*0.42+z*0.30-t*2.35),2),
       waterTime:()=>waterUniforms.uTime.value,
@@ -1943,7 +2030,7 @@ function switchToy(toy){
   else{$('stat1Label').textContent='按壓次數';$('stat3Label').textContent='上一顆鍵';
     $('count').textContent=pressCount;$('combo').textContent='×'+combo;
     $('lastKey').textContent=$('lastKey').dataset.k||savedStats.lastKey||'—';
-    $('hint').textContent='👆 點按鍵帽聽機械聲 ・ ✌️ 雙指滑動轉面（單指拖曳也可以）';
+    $('hint').textContent='👆 按住鍵帽不放、放開才彈起 ・ ✌️ 雙指滑動轉面（單指拖曳也可以）';
     dispatchEvent(new Event('resize'));if(window.__kbResume)window.__kbResume();}
 }
 let resizeTimer=0;
@@ -1968,7 +2055,8 @@ addEventListener('keydown',e=>{
     const rot={'ArrowLeft':[-160,0],'ArrowRight':[160,0],'ArrowUp':[0,-160],'ArrowDown':[0,160]}[e.key];
     if(rot&&window.__toy&&__toy.rotateBy){e.preventDefault();__toy.rotateBy(rot[0],rot[1]);return;}
     if((e.code==='Space'||e.key==='Enter')&&window.__toy){e.preventDefault();
-      const i=FACES.findIndex(f=>f.id===__toy.frontFace());if(i>=0)__toy.pressFace(i);return;}
+      const i=FACES.findIndex(f=>f.id===__toy.frontFace());
+      if(i>=0&&__toy.pressDown)__toy.pressDown(i);else if(i>=0)__toy.pressFace(i);return;}
   }else{
     if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();scrollStrip(e.key==='ArrowUp'?rowH():-rowH());return;}
     if(e.code==='Space'||e.key==='Enter'){
@@ -1982,6 +2070,8 @@ addEventListener('keydown',e=>{
   }
 });
 addEventListener('keyup',e=>{
+  if((e.code==='Space'||e.key==='Enter')&&currentToy==='keyboard'&&window.__toy&&__toy.pressUp){
+    const i=FACES.findIndex(f=>f.id===__toy.frontFace());if(i>=0)__toy.pressUp(i);}
   if((e.code==='Space'||e.key==='Enter')&&kbSpaceDown){kbSpaceDown=false;
     const el=document.activeElement;
     if(el&&el.classList&&el.classList.contains('bubble'))
