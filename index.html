@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>舒壓玩具大集合 v0.4.2 樹林鍵盤方塊</title>
+<title>舒壓玩具大集合 v0.4.3 樹林鍵盤方塊</title>
 <meta name="description" content="舒壓玩具大集合：長按捏破泡泡袋、3D 機械鍵盤方塊，真實取樣音效，雙指同捏、無限泡泡帶。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="舒壓玩具大集合">
@@ -125,7 +125,7 @@
 <div id="app">
   <header>
     <h1>🧸 舒壓玩具大集合</h1>
-    <div class="sub">v0.4.2 ・ 泡泡袋＋樹林鍵盤方塊</div>
+    <div class="sub">v0.4.3 ・ 泡泡袋＋樹林鍵盤方塊</div>
   </header>
   <nav id="menu">
     <button type="button" class="chip active" id="chipBubble" aria-pressed="true">🫧 泡泡袋</button>
@@ -261,7 +261,7 @@ function initFallback(){
     frontFace:()=>FACES[i].id,get count(){return pressCount},get sounds(){return soundPlays}};
 }
 
-/* ---------- 3D cube v0.4.2: realistic keycaps + forest ---------- */
+/* ---------- 3D cube v0.4.3: realistic keycaps + forest ---------- */
 function makeCanvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c;}
 function noiseBumpTexture(){
   const c=makeCanvas(256,256,(x)=>{
@@ -674,14 +674,14 @@ function init3D(){
 
   /* ===== Day1.5 multi-layer depth (Lin reference photos: riverside) =====
      L1 fg bokeh leaves / L2 near shrubs veined backlit / L3 grass slope+reeds /
-     L4 stream / L5 opposite bank / L6 tree row+hedge / L7 buildings /
+     L4 stream / L5 opposite bank / L6 tree row+hedge / L7 far treeline+hills (NO buildings, Lin) /
      L8 mountains / L9 sky. Each layer: own parallax + pre-hazed fog grading. */
   const depthLayers=[]; // {name,g,f} parallax factor (near moves more)
   function depthGroup(name,f){const g=new THREE.Group();g.name=name;forest.add(g);
     depthLayers.push({name,g,f});return g;}
   const gShrub=depthGroup('near-shrubs',0.65), gSlope=depthGroup('grass-slope',0.30),
         gStream=depthGroup('stream',0.22), gOpp=depthGroup('opposite-bank',0.15),
-        gRow=depthGroup('tree-row',0.08), gBuild=depthGroup('buildings',0.045),
+        gRow=depthGroup('tree-row',0.08), gFar=depthGroup('far-treeline',0.045),
         gMount=depthGroup('mountains',0.025);
   /* --- veined leaf texture: midrib, side veins, spots, insect bites --- */
   function leafTexture(hue){
@@ -866,29 +866,34 @@ function init3D(){
      else{for(let b=0;b<4;b++){const br=new THREE.Mesh(branchGeo,trunkMat);
        br.scale.set(1.1,h*rnd(.3,.45),1.1);br.position.set(px,-1.15+h*.5,pz);
        br.rotation.z=rnd(-.85,.85);br.rotation.y=rnd(0,6.3);gRow.add(br);}}}}
-  /* --- L7 distant buildings (facade texture, pale haze) --- */
-  const facadeC=makeCanvas(256,384,(x)=>{
-    x.fillStyle='#cbb7a4';x.fillRect(0,0,256,384);
-    for(let f=0;f<9;f++)for(let wI=0;wI<5;wI++){
-      const wx=14+wI*48,wy=16+f*41;
-      x.fillStyle=Math.random()<.22?'#e8e2d2':'#5d6a6e';x.fillRect(wx,wy,32,26);
-      x.fillStyle='rgba(255,255,255,.35)';x.fillRect(wx,wy,32,5);
-      x.fillStyle='rgba(90,74,60,.55)';x.fillRect(wx-3,wy+28,38,4);} // balcony slab
-    for(let i=0;i<500;i++){x.fillStyle='rgba(80,64,50,.08)';
-      x.fillRect(Math.random()*256,Math.random()*384,3,3);}
-  });
-  const facadeTex=new THREE.CanvasTexture(facadeC);facadeTex.encoding=THREE.sRGBEncoding;
-  const buildTints=[0xd8c2ae,0xc9b8ac,0xe2d4c2,0xbfae9e,0xd4c8b8];
-  for(let i=0;i<15;i++){
-    const bw=rnd(4.5,8),bh=rnd(8,16.5);
-    const b=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,3),
-      new THREE.MeshBasicMaterial({map:facadeTex,
-        color:new THREE.Color(buildTints[i%5]).lerp(new THREE.Color(0xb9d2b4),.20)}));
-    b.position.set(-38+i*5.4+rnd(-1.4,1.4),-1.6+bh/2,-37+rnd(-2.5,1.5));
-    gBuild.add(b);
-    const roof=new THREE.Mesh(new THREE.BoxGeometry(bw*.42,1.1,2.4),
-      new THREE.MeshBasicMaterial({color:0xa99a8c}));
-    roof.position.set(b.position.x+rnd(-1,1),-1.6+bh+.5,b.position.z);gBuild.add(roof);
+  /* --- L7 far treeline + rolling hills (NO buildings/houses — Lin 12/31) --- */
+  { // hazed rolling hill band behind tree row
+    const hillShape=new THREE.Shape();hillShape.moveTo(-64,-2.6);
+    for(let hx=-64;hx<=64;hx+=4)hillShape.lineTo(hx,1.6+Math.sin(hx*.11)*1.5+Math.sin(hx*.043+2)*2.1);
+    hillShape.lineTo(64,-2.6);hillShape.closePath();
+    const hill=new THREE.Mesh(new THREE.ShapeGeometry(hillShape),
+      new THREE.MeshBasicMaterial({color:new THREE.Color(0x4a7a52).lerp(new THREE.Color(0xb9d2b4),.34)}));
+    hill.position.z=-40;gFar.add(hill);
+    // dense far canopy row: instanced crowns + trunks, hazed greens
+    const N=90,inst=new THREE.InstancedMesh(canopyGeos[1],
+      new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),N);
+    const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
+    for(let i=0;i<N;i++){const px=-46+i*1.05+rnd(-.4,.4),pz=rnd(-38,-33),h=rnd(5.5,10.5);
+      e.set(0,rnd(0,6.3),0);q.setFromEuler(e);
+      const r=h*rnd(.34,.46);
+      m.compose(new THREE.Vector3(px,-1.4+h*.72,pz),q,new THREE.Vector3(r,r*.88,r));
+      inst.setMatrixAt(i,m);
+      inst.setColorAt(i,col.setHSL(rnd(.26,.36),rnd(.32,.48),rnd(.30,.44)).lerp(new THREE.Color(0xb9d2b4),.28));}
+    inst.instanceMatrix.needsUpdate=true;
+    if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
+    gFar.add(inst);
+    const tInst=new THREE.InstancedMesh(trunkGeo,
+      new THREE.MeshStandardMaterial({color:0x6b5a48,roughness:1}),44);
+    for(let i=0;i<44;i++){const px=-44+i*2.05+rnd(-.6,.6),h=rnd(4.5,7.5);
+      e.set(0,rnd(0,6.3),rnd(-.05,.05));q.setFromEuler(e);
+      m.compose(new THREE.Vector3(px,-1.4,-35.5-((i*37)%5)),q,new THREE.Vector3(h*.10,h*.6,h*.10));
+      tInst.setMatrixAt(i,m);}
+    tInst.instanceMatrix.needsUpdate=true;gFar.add(tInst);
   }
   /* --- L8 mountain ridges (two hazed silhouettes) --- */
   function ridge(z,baseY,peak,color,haze){
