@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>舒壓玩具大集合 v0.5.2 樹林鍵盤方塊</title>
+<title>舒壓玩具大集合 v0.5.3 樹林鍵盤方塊</title>
 <meta name="description" content="舒壓玩具大集合：長按捏破泡泡袋、3D 機械鍵盤方塊，真實取樣音效，雙指同捏、無限泡泡帶。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="舒壓玩具大集合">
@@ -131,7 +131,7 @@
 <div id="app">
   <header>
     <h1>🧸 舒壓玩具大集合</h1>
-    <div class="sub">v0.5.2 ・ 泡泡袋＋樹林鍵盤方塊</div>
+    <div class="sub">v0.5.3 ・ 泡泡袋＋樹林鍵盤方塊</div>
   </header>
   <nav id="menu">
     <button type="button" class="chip active" id="chipBubble" aria-pressed="true">🫧 泡泡袋</button>
@@ -268,7 +268,7 @@ function initFallback(){
     frontFace:()=>FACES[i].id,get count(){return pressCount},get sounds(){return soundPlays}};
 }
 
-/* ---------- 3D cube v0.5.2: realistic keycaps + forest ---------- */
+/* ---------- 3D cube v0.5.3: realistic keycaps + forest ---------- */
 function makeCanvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c;}
 function noiseBumpTexture(){
   const c=makeCanvas(256,256,(x)=>{
@@ -332,7 +332,7 @@ function legendTexture(face,bump){
 }
 /* lofted rounded-square keycap body: sculpted profile rings */
 function keycapBodyGeometry(){
-  const rings=[[-0.48,1.38],[-0.43,1.375],[-0.24,1.33],[0.00,1.26],[0.24,1.17],[0.44,1.09],[0.57,1.05]];
+  const rings=[[-0.384,1.38],[-0.344,1.375],[-0.192,1.33],[0.00,1.26],[0.192,1.17],[0.352,1.09],[0.456,1.05]]; // h=0.84 = 80% of v0.5.2
   const SEG=72,pos=[],uv=[],idx=[];
   const pt=(a,th)=>{const co=Math.cos(th),si=Math.sin(th),e=0.42;
     return[a*Math.sign(co)*Math.pow(Math.abs(co),e),a*Math.sign(si)*Math.pow(Math.abs(si),e)];};
@@ -351,7 +351,7 @@ function keycapTopGeometry(){
   const a=1.05,geo=new THREE.PlaneGeometry(a*2,a*2,30,30),p=geo.attributes.position;
   for(let i=0;i<p.count;i++){const px=p.getX(i),py=p.getY(i);
     const dish=Math.cos(px/a*Math.PI/2)*Math.cos(py/a*Math.PI/2);
-    p.setZ(i,0.57-0.075*Math.max(0,dish));}   // concave finger dish
+    p.setZ(i,0.456-0.06*Math.max(0,dish));}   // concave finger dish
   geo.computeVertexNormals();return geo;
 }
 
@@ -1402,7 +1402,8 @@ function init3D(){
   forest.traverse(o=>{if(o.material&&'envMapIntensity' in o.material)o.material.envMapIntensity=0.14;});
   /* ---------- cube case + keycaps ---------- */
   const bump=noiseBumpTexture();
-  const tilt=new THREE.Group();tilt.rotation.set(-0.19,0.26,0);scene.add(tilt);
+  const tilt=new THREE.Group();tilt.rotation.set(-0.52,0.58,-0.30); // parking angle (Lin screenshot): top cap prominent, front angled, rolled
+  scene.add(tilt);
   const cube=new THREE.Group();tilt.add(cube);
   const caseMat=new THREE.MeshPhysicalMaterial({color:0x8a7a5c,roughness:.52,metalness:.04,
     bumpMap:bump,bumpScale:.012,clearcoat:.28,clearcoatRoughness:.5,envMapIntensity:.55});
@@ -1495,7 +1496,7 @@ function init3D(){
     const led=new THREE.Mesh(new THREE.BoxGeometry(0.20,0.12,0.06),ledMat);
     led.position.set(0.58,-0.58,0.46);g.add(led);
     // sculpted PBT keycap
-    const capGroup=new THREE.Group();capGroup.position.z=1.00;g.add(capGroup);
+    const capGroup=new THREE.Group();capGroup.position.z=0.904;g.add(capGroup);
     const sideMat=new THREE.MeshPhysicalMaterial({
       color:new THREE.Color(face.color).multiplyScalar(0.57),roughness:.46,metalness:.02,
       bumpMap:bump,bumpScale:.010,clearcoat:.32,clearcoatRoughness:.55,envMapIntensity:.65,side:THREE.DoubleSide});
@@ -1507,7 +1508,7 @@ function init3D(){
     top.castShadow=true;top.receiveShadow=true;capGroup.add(top);
     // underside rim (visible when pressed / at angle)
     cube.add(g);
-    const rec={face,group:g,capGroup,stemGroup,coils,baseZ:1.00,depth:0,vel:0,held:false,ledMat,ledT:0};
+    const rec={face,group:g,capGroup,stemGroup,coils,baseZ:0.904,depth:0,vel:0,held:false,ledMat,ledT:0};
     [capBody,top,plate,pcb,housing,stemA,stemB].forEach(o=>o.userData.rec=rec);
     caps.push(rec);
   });
@@ -1519,7 +1520,7 @@ function init3D(){
   addEventListener('resize',resize);resize();
 
   // Hold-to-press: cap stays down while held, springs up only on release.
-  // Tall cap (h=1.05 vs base width 2.76, ref-photo proportions) sits high:
+  // Cap h=0.84 (80% of v0.5.2 per Lin) sits high:
   // skirt bottom rest z=0.52 with visible switch gap; travel 0.30 stops
   // skirt at z=0.22, above PCB top 0.133 — long travel, no penetration.
   const TRAVEL=0.30;
@@ -1545,16 +1546,8 @@ function init3D(){
       snapQuats.push(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(va,vb,vc)));
     }
   })();
-  let snapTarget=null;
-  function snap(){
-    let best=null,bestDot=-2;
-    for(const q of snapQuats){const d=Math.abs(cube.quaternion.dot(q));
-      if(d>bestDot){bestDot=d;best=q;}}
-    snapTarget=best.clone();
-    if(cube.quaternion.dot(snapTarget)<0)
-      snapTarget.set(-snapTarget.x,-snapTarget.y,-snapTarget.z,-snapTarget.w);
-    updateLabel(snapTarget);
-  }
+  let snapTarget=null,spinVel={x:0,y:0}; // free parking (Lin): any angle, no snap lock
+  function snap(){snapTarget=null;updateLabel();}
   function frontFace(quat){
     let best=null,bestZ=-2;
     for(const rec of caps){
@@ -1567,8 +1560,11 @@ function init3D(){
     const f=frontFace(quat);
     $('faceLabel').textContent='正面：'+f.label+' '+f.legend;
   }
-  cube.quaternion.setFromEuler(new THREE.Euler(-0.42,0.55,0));
-  snapTarget=new THREE.Quaternion();
+  // parked orientation as Lin screenshot: left face front, up cap on top;
+  // snap targets stay axis-aligned inside the tilted parking frame
+  cube.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+    new THREE.Vector3(0,0,-1),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,1,0)));
+  snapTarget=null;
   updateLabel();
 
   const pointers=new Map();
@@ -1588,7 +1584,7 @@ function init3D(){
   el.addEventListener('pointerdown',e=>{
     try{el.setPointerCapture(e.pointerId);}catch(_){}
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    snapTarget=null;
+    snapTarget=null;spinVel={x:0,y:0};
     if(pointers.size===1){downAt=performance.now();downPos={x:e.clientX,y:e.clientY};dragging=false;moved=0;
       pendingRec=raycastCap(e.clientX,e.clientY);
       if(pendingRec)pendingTimer=setTimeout(()=>{const rec=pendingRec;cancelPending();
@@ -1607,8 +1603,9 @@ function init3D(){
     if(pointers.size>=2||moved>14){dragging=true;
       if(activeRec){pressUp(activeRec);activeRec=null;activePointer=null;}}
     if(dragging){
-      const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(dy*0.008,dx*0.008,0));
-      cube.quaternion.premultiply(q);
+      spinVel={x:dy*0.008,y:dx*0.008};
+      const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(spinVel.x,spinVel.y,0));
+      cube.quaternion.premultiply(q);updateLabel();
     }
   });
   function endPointer(e,cancelled){
@@ -1708,9 +1705,11 @@ function init3D(){
       leafMesh.setMatrixAt(i,_m);
     }
     leafMesh.instanceMatrix.needsUpdate=true;
-    if(snapTarget){
-      cube.quaternion.slerp(snapTarget,1-Math.pow(0.000001,Math.min(rawDt,0.25)));
-      if(cube.quaternion.angleTo(snapTarget)<0.01){cube.quaternion.copy(snapTarget);snapTarget=null;updateLabel();}
+    if(pointers.size===0&&(Math.abs(spinVel.x)>0.0004||Math.abs(spinVel.y)>0.0004)){
+      const k=Math.min(rawDt,0.05)*60; // inertia, decays to rest at any angle
+      cube.quaternion.premultiply(new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(spinVel.x*k,spinVel.y*k,0)));
+      const decay=Math.pow(0.90,k);spinVel.x*=decay;spinVel.y*=decay;updateLabel();
     }
     for(const rec of caps){
       if(rec.ledT>0){rec.ledT=Math.max(0,rec.ledT-dt*2.2);
@@ -1740,7 +1739,7 @@ function init3D(){
       cube.quaternion.premultiply(q);snap();},
     frontFace:()=>frontFace().id,
     settled:()=>snapTarget===null,
-    capDepth:n=>caps[n].baseZ-caps[n].capGroup.position.z,capHeld:n=>caps[n].held,travel:TRAVEL,pressDown:n=>pressDown(caps[n]),pressUp:n=>pressUp(caps[n]),capBottom:n=>caps[n].capGroup.position.z-0.48,capTop:n=>caps[n].capGroup.position.z+0.57,
+    capDepth:n=>caps[n].baseZ-caps[n].capGroup.position.z,capHeld:n=>caps[n].held,travel:TRAVEL,pressDown:n=>pressDown(caps[n]),pressUp:n=>pressUp(caps[n]),capBottom:n=>caps[n].capGroup.position.z-0.384,capTop:n=>caps[n].capGroup.position.z+0.456,capHeight:0.84,
     forest:{trees:treeCount,leaves:LEAVES,swayers:swayers.length,branches:branchCount,grass:GRASS,ferns:FERNS,groundH:(x,z)=>groundH(x,z),
       depthLayers:depthLayers.map(d=>({name:d.name,f:d.f,x:()=>d.g.position.x})),leafCards:leafCardCount,
       canopyCards:canopyCardCount,leafScale:{near:0.59,mid:0.41,opp:0.30,row:0.23,far:0.175},ridges:ridgeLayers,clouds:cloudSprites.length,shafts:shafts.length,fogDensity:scene.fog.density,
