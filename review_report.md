@@ -54,3 +54,11 @@
 - 回歸 `toy-v020`／`v021`／`v022`／`v023` 全 PASS（測試伺服器改為正確提供 PWA 資產、版號斷言更新）
 - Cloudflare Worker 代理 allowlist 同步擴充新資產路徑，兩處逐 byte 驗證（見發布紀錄）
 - 未驗證（需真機）：PWA 安裝流程、iOS Safari、離線實機、鍵盤操作手感
+
+## v0.5.0 森林 Day3 最終版（2026-12-31）
+- 細節：藤蔓（垂降＋攀爬螺旋，586 段＋293 葉）、蘑菇群（~166＋層孔菌 39）、倒木苔蘚/年輪、苔蘚岩石紋理＋8 苔帽巨石、花粉 650＋孢子 380 shader 粒子、蜘蛛網×2 光澤、遠景森林剪影雙層（新 distant-forest 層，8 視差層＋散景＋天空）
+- 色調/相機：ACES exposure 1.12＋split-tone 覆層＋暗角；多頻相機漂移＋推拉呼吸＋微滾轉，逐層 x/y 視差
+- 效能：樹幹/樹冠核心/方塊硬體/岩石全實例化＋幾何分段削減，draw calls ~278→~160、三角形 ~224k→~183k（tier0）
+- LOD：4 級自動降載（fps 持續監測；pixelRatio/陰影/葉草密度均勻稀疏/粒子/光束/散景），弱機起始 tier1，`?quality=` 可鎖定，headless 軟體渲染豁免自動降級
+- 驗證：`test/toy-v050.mjs` ALL PASS（細節計數、8 層景深、無人造物命名、相機漂移、tier2/3 降載與 tier0 還原、按壓/轉面/泡泡切換、零 page error）＋`toy-v030` 回歸 PASS；截圖 toy-v050-front/rotated/closeup/bubble
+- 未驗證（需真機）：實際幀率與自動降載觸發、音效聽感、震動、iOS Safari
