@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>舒壓玩具大集合 v0.5.3 樹林鍵盤方塊</title>
+<title>舒壓玩具大集合 v0.5.4 樹林鍵盤方塊</title>
 <meta name="description" content="舒壓玩具大集合：長按捏破泡泡袋、3D 機械鍵盤方塊，真實取樣音效，雙指同捏、無限泡泡帶。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="舒壓玩具大集合">
@@ -125,15 +125,33 @@
   #kbLoading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:700;color:#7a6e59}
   @media (max-height:520px){h1{font-size:19px}.sub{display:none}#menu{padding-bottom:4px}.chip{padding:4px 11px;font-size:13px}
     .stat{padding:3px}.stat b{font-size:16px}#hint{font-size:12px;padding:3px 0 0}header{padding-top:0}}
+
+  /* v0.5.4 CSS detail pass (IG reel): moonstone/obsidian, concentric radius, squircle, 6-layer shadow, 44px targets */
+  :root{--moon:#f5f1e8;--moon2:#efe9db;--obs:#23201b;--ink2:#57503f;--r-out:22px;--pad:6px;--r-in:calc(var(--r-out) - var(--pad));
+    --shadow6:0 1px 1px rgba(35,32,27,.06),0 2px 3px rgba(35,32,27,.07),0 4px 7px rgba(35,32,27,.08),0 8px 14px rgba(35,32,27,.08),0 16px 28px rgba(35,32,27,.09),0 28px 48px rgba(35,32,27,.10)}
+  body{color:var(--obs)}
+  #menu{position:relative;background:var(--moon2);border-radius:var(--r-out);padding:var(--pad);box-shadow:inset 0 1px 3px rgba(35,32,27,.14),inset 0 -1px 0 rgba(245,241,232,.9)}
+  @supports (corner-shape:squircle){#menu,.stat,#bubbleSheet{corner-shape:squircle}}
+  #menuInd{position:absolute;top:var(--pad);left:0;height:44px;border-radius:var(--r-in);background:var(--obs);box-shadow:var(--shadow6);
+    transition:transform .38s cubic-bezier(.3,1.25,.4,1),width .38s cubic-bezier(.3,1.25,.4,1);pointer-events:none;z-index:0}
+  .chip{position:relative;z-index:1;min-height:44px;border-color:transparent;background:transparent;box-shadow:none;color:var(--ink2);transition:color .25s,transform .15s}
+  .chip.active{background:transparent;color:var(--moon)}
+  .chip:active{transform:scale(.96)}
+  .chip.soon{border:1.5px dashed rgba(87,80,63,.4)}
+  .stat{background:var(--moon);border-color:transparent;border-radius:var(--r-in);box-shadow:var(--shadow6),inset 0 1px 0 #fbf8f1}
+  #faceLabel{background:rgba(35,32,27,.92);color:var(--moon);box-shadow:var(--shadow6)}
+  #refillBtn,.fbBtns button{min-height:44px;background:var(--moon);border-color:transparent;box-shadow:var(--shadow6),inset 0 1px 0 #fbf8f1;color:var(--obs)}
+  #refillBtn:active,.fbBtns button:active{transform:translateY(1px);box-shadow:0 1px 2px rgba(35,32,27,.15)}
+  #bubbleSheet{border-radius:var(--r-out);border-color:rgba(90,100,105,.35)}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
     <h1>🧸 舒壓玩具大集合</h1>
-    <div class="sub">v0.5.3 ・ 泡泡袋＋樹林鍵盤方塊</div>
+    <div class="sub">v0.5.4 ・ 泡泡袋＋樹林鍵盤方塊</div>
   </header>
-  <nav id="menu">
+  <nav id="menu"><div id="menuInd" aria-hidden="true"></div>
     <button type="button" class="chip active" id="chipBubble" aria-pressed="true">🫧 泡泡袋</button>
     <button type="button" class="chip" id="chipKeyboard" aria-pressed="false">⌨️ 鍵盤方塊</button>
     <button type="button" class="chip soon" disabled aria-disabled="true" title="即將推出">🎡 指尖陀螺（即將推出）</button>
@@ -268,7 +286,7 @@ function initFallback(){
     frontFace:()=>FACES[i].id,get count(){return pressCount},get sounds(){return soundPlays}};
 }
 
-/* ---------- 3D cube v0.5.3: realistic keycaps + forest ---------- */
+/* ---------- 3D cube v0.5.4: realistic keycaps + forest ---------- */
 function makeCanvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c;}
 function noiseBumpTexture(){
   const c=makeCanvas(256,256,(x)=>{
@@ -2006,14 +2024,18 @@ function releaseBubble(b,silent){
   b.el.classList.remove('pressing');
   const start=performance.now(),from=was,id=++b.springId;
   const spring=()=>{if(id!==b.springId||b.presses.size)return;
-    const u=Math.min(1,(performance.now()-start)/260);
-    b.pressure=from*(1-u)*(1+Math.sin(u*Math.PI)*0.25);
+    const u=Math.min(1,(performance.now()-start)/120);
+    b.pressure=from*Math.pow(1-u,2.2)*(1+Math.sin(u*Math.PI)*0.12);
     if(u>=1){b.pressure=0;if(!b.popped){b.el.style.transform='';b.el.style.borderRadius=b.radius||'50%';b.el.style.filter='';b.el.style.setProperty('--p',0);}return;}
     renderBubble(b);requestAnimationFrame(spring);};
   requestAnimationFrame(spring);
 }
 $('refillBtn').addEventListener('click',()=>{buildSheet();});
 buildSheet();
+
+function moveMenuInd(){const ind=$('menuInd'),act=document.querySelector('#menu .chip.active');if(!ind||!act)return;
+  ind.style.width=act.offsetWidth+'px';ind.style.transform=`translateX(${act.offsetLeft}px)`;}
+window.addEventListener('resize',moveMenuInd);
 function switchToy(toy){
   if(toy!==currentToy){cancelAllPresses();if(window.__kbCancel)window.__kbCancel();}
   currentToy=toy;window.__currentToy=toy;
@@ -2023,7 +2045,7 @@ function switchToy(toy){
   document.querySelectorAll('#stage canvas').forEach(c=>c.style.display=isB?'none':'');
   if(!isB)ensureKeyboard(); $('fallback').style.display=(!isB&&kbState==='fallback')?'flex':'none'; if(isB)$('kbLoading').style.display='none'; else if(kbState==='loading')$('kbLoading').style.display='flex';
   $('chipBubble').classList.toggle('active',isB);$('chipBubble').setAttribute('aria-pressed',isB);$('chipKeyboard').setAttribute('aria-pressed',!isB);
-  $('chipKeyboard').classList.toggle('active',!isB);
+  $('chipKeyboard').classList.toggle('active',!isB);requestAnimationFrame(moveMenuInd);
   if(isB){layoutBubbles();ensureStrip();$('stat1Label').textContent='捏破次數';$('stat3Label').textContent='上方保留列';bubbleStats();
     $('hint').textContent='🫧 長按捏破（可雙指同時捏兩顆）・向上滑動捲出新泡泡，未破的保留上方 30 列，可下滑回來捏';}
   else{$('stat1Label').textContent='按壓次數';$('stat3Label').textContent='上一顆鍵';
