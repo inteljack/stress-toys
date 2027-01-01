@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>舒壓玩具大集合 v0.6.0 樹林鍵盤方塊</title>
+<title>舒壓玩具大集合 v0.6.1 樹林鍵盤方塊</title>
 <meta name="description" content="舒壓玩具大集合：長按捏破泡泡袋、3D 機械鍵盤方塊，真實取樣音效，雙指同捏、無限泡泡帶。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="舒壓玩具大集合">
@@ -149,7 +149,7 @@
 <div id="app">
   <header>
     <h1>🧸 舒壓玩具大集合</h1>
-    <div class="sub">v0.6.0 ・ 泡泡袋＋樹林鍵盤方塊</div>
+    <div class="sub">v0.6.1 ・ 泡泡袋＋樹林鍵盤方塊</div>
   </header>
   <nav id="menu"><div id="menuInd" aria-hidden="true"></div>
     <button type="button" class="chip active" id="chipBubble" aria-pressed="true">🫧 泡泡袋</button>
@@ -646,7 +646,7 @@ function init3D(){
      for(let k=0;k<7;k++){const az=(k/7)*6.28+rnd(-.3,.3);
        e.set(rnd(.55,.95),az,0,'YXZ');q.setFromEuler(e);
        const sc=rnd(.7,1.25);
-       m.compose(new THREE.Vector3(cx,cy-0.02,cz),q,new THREE.Vector3(sc,sc,sc));
+       m.compose(new THREE.Vector3(cx,cy-0.02,cz),q,new THREE.Vector3(sc,sc*.55,sc)); // v0.6.1 shorter near ferns
        ferns.setMatrixAt(fi,m);
        ferns.setColorAt(fi,col.setHSL(rnd(.26,.35),rnd(.5,.7),rnd(.20,.34)).convertSRGBToLinear());fi++;}}
    ferns.instanceMatrix.needsUpdate=true;if(ferns.instanceColor)ferns.instanceColor.needsUpdate=true;}
@@ -791,8 +791,10 @@ function init3D(){
       const pz=frame?rnd(1.8,4.6):rnd(-3.6,2.8);
       const sc=frame?rnd(3.4,5.0):rnd(2.2,4.2);
       e.set(rnd(-.06,.06),rnd(0,6.3),rnd(-.05,.05));q.setFromEuler(e);
-      m.compose(new THREE.Vector3(px,groundH(px,pz)-.18,pz),q,
-        new THREE.Vector3(sc,sc*rnd(.82,1.05),sc));
+      /* v0.6.1 (Lin): near grass/shrubs shorter so the stream shows —
+         height ~half of v0.6.0, sunk a bit; width/framing kept */
+      m.compose(new THREE.Vector3(px,groundH(px,pz)-.40,pz),q,
+        new THREE.Vector3(sc,Math.min(sc*(frame?rnd(.30,.40):rnd(.32,.42)),1.7),sc));
       const kind=frame?'fern':(side<0&&i%3===0?'dark':(i%3===1?'fern':'shrub'));
       buckets[kind].push({m:m.clone(),c:col.setHSL(rnd(.25,.33),rnd(.12,.25),rnd(.72,.92)).convertSRGBToLinear().clone()});}
     Object.entries(buckets).forEach(([kind,list])=>{
