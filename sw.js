@@ -1,6 +1,6 @@
-/* 舒壓玩具大集合 service worker v0.3.0 — network-first for page, cache-first for assets */
-const CACHE = 'stress-toys-v0.3.0';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './og-cover.png'];
+/* 舒壓玩具大集合 service worker v0.6.0 — network-first for page, cache-first for assets */
+const CACHE = 'stress-toys-v0.6.0';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './og-cover.png', './panorama.webp', './foliage-alpha.webp', './foliage-dark.webp', './foliage-fern.webp', './foliage-tree.webp', './pbt-texture.webp'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

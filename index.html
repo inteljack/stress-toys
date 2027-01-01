@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>舒壓玩具大集合 v0.5.4 樹林鍵盤方塊</title>
+<title>舒壓玩具大集合 v0.6.0 樹林鍵盤方塊</title>
 <meta name="description" content="舒壓玩具大集合：長按捏破泡泡袋、3D 機械鍵盤方塊，真實取樣音效，雙指同捏、無限泡泡帶。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="舒壓玩具大集合">
@@ -126,7 +126,7 @@
   @media (max-height:520px){h1{font-size:19px}.sub{display:none}#menu{padding-bottom:4px}.chip{padding:4px 11px;font-size:13px}
     .stat{padding:3px}.stat b{font-size:16px}#hint{font-size:12px;padding:3px 0 0}header{padding-top:0}}
 
-  /* v0.5.4 CSS detail pass (IG reel): moonstone/obsidian, concentric radius, squircle, 6-layer shadow, 44px targets */
+  /* v0.6.0 CSS detail pass (IG reel): moonstone/obsidian, concentric radius, squircle, 6-layer shadow, 44px targets */
   :root{--moon:#f5f1e8;--moon2:#efe9db;--obs:#23201b;--ink2:#57503f;--r-out:22px;--pad:6px;--r-in:calc(var(--r-out) - var(--pad));
     --shadow6:0 1px 1px rgba(35,32,27,.06),0 2px 3px rgba(35,32,27,.07),0 4px 7px rgba(35,32,27,.08),0 8px 14px rgba(35,32,27,.08),0 16px 28px rgba(35,32,27,.09),0 28px 48px rgba(35,32,27,.10)}
   body{color:var(--obs)}
@@ -149,7 +149,7 @@
 <div id="app">
   <header>
     <h1>🧸 舒壓玩具大集合</h1>
-    <div class="sub">v0.5.4 ・ 泡泡袋＋樹林鍵盤方塊</div>
+    <div class="sub">v0.6.0 ・ 泡泡袋＋樹林鍵盤方塊</div>
   </header>
   <nav id="menu"><div id="menuInd" aria-hidden="true"></div>
     <button type="button" class="chip active" id="chipBubble" aria-pressed="true">🫧 泡泡袋</button>
@@ -286,7 +286,7 @@ function initFallback(){
     frontFace:()=>FACES[i].id,get count(){return pressCount},get sounds(){return soundPlays}};
 }
 
-/* ---------- 3D cube v0.5.4: realistic keycaps + forest ---------- */
+/* ---------- 3D cube v0.6.0: realistic keycaps + forest ---------- */
 function makeCanvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c;}
 function noiseBumpTexture(){
   const c=makeCanvas(256,256,(x)=>{
@@ -299,13 +299,12 @@ function noiseBumpTexture(){
   });
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);return t;
 }
-function legendTexture(face,bump){
+function legendTexture(face,overlayOnly){
   const c=makeCanvas(1024,1024,(x)=>{
     x.clearRect(0,0,1024,1024);
     const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);
       x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();};
-    rr(6,6,1012,1012,150);x.clip();
-    x.fillStyle=face.css;x.fillRect(0,0,1024,1024);x.fillStyle='rgba(116,96,64,.20)';x.fillRect(0,0,1024,1024);
+    if(!overlayOnly){rr(6,6,1012,1012,150);x.clip();x.fillStyle=face.css;x.fillRect(0,0,1024,1024);x.fillStyle='rgba(116,96,64,.20)';x.fillRect(0,0,1024,1024);
     // sculpted dish shading: bright rim, gently shadowed centre
     let g=x.createRadialGradient(430,380,80,512,512,760);
     g.addColorStop(0,'rgba(255,255,255,.20)');g.addColorStop(.45,'rgba(255,255,255,0)');
@@ -319,7 +318,7 @@ function legendTexture(face,bump){
       x.fillRect(Math.random()*1024,Math.random()*1024,2,2);}
     // moulded inner rim
     x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=10;rr(42,42,940,940,128);x.stroke();
-    x.strokeStyle='rgba(60,48,30,.28)';x.lineWidth=7;rr(58,58,908,908,118);x.stroke();
+    x.strokeStyle='rgba(60,48,30,.28)';x.lineWidth=7;rr(58,58,908,908,118);x.stroke();}
     const dark=(face.id==='ctrl'||face.id==='del');
     const ink=dark?'#f6ecd4':'#38301f';
     x.textAlign='center';x.textBaseline='middle';
@@ -342,9 +341,9 @@ function legendTexture(face,bump){
     drawLegend(0,7,dark?'rgba(0,0,0,.55)':'rgba(255,255,255,.5)'); // print emboss shadow
     drawLegend(0,0,ink);
     // faint wear sheen where fingers land
-    g=x.createRadialGradient(512,470,40,512,470,430);
+    if(!overlayOnly){const g=x.createRadialGradient(512,470,40,512,470,430);
     g.addColorStop(0,'rgba(255,255,255,.13)');g.addColorStop(1,'rgba(255,255,255,0)');
-    x.fillStyle=g;x.fillRect(0,0,1024,1024);
+    x.fillStyle=g;x.fillRect(0,0,1024,1024);}
   });
   const tex=new THREE.CanvasTexture(c);tex.anisotropy=8;tex.encoding=THREE.sRGBEncoding;return tex;
 }
@@ -359,19 +358,30 @@ function keycapBodyGeometry(){
       pos.push(px,py,z);uv.push(i/SEG*4,ri/(rings.length-1));}
   });
   for(let r=0;r<rings.length-1;r++)for(let i=0;i<SEG;i++){
-    const a=r*(SEG+1)+i,b=a+SEG+1;idx.push(a,b,a+1,b,b+1,a+1);}
+    const a=r*(SEG+1)+i,b=a+SEG+1;idx.push(a,a+1,b,b,a+1,b+1);} // outward winding: FrontSide opaque
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   geo.setIndex(idx);geo.computeVertexNormals();return geo;
 }
-function keycapTopGeometry(){
-  const a=1.05,geo=new THREE.PlaneGeometry(a*2,a*2,30,30),p=geo.attributes.position;
-  for(let i=0;i<p.count;i++){const px=p.getX(i),py=p.getY(i);
-    const dish=Math.cos(px/a*Math.PI/2)*Math.cos(py/a*Math.PI/2);
-    p.setZ(i,0.456-0.06*Math.max(0,dish));}   // concave finger dish
-  geo.computeVertexNormals();return geo;
+function keycapDiscGeometry(a,zBase,dishAmt,flip){
+  const SEG=72,RINGS=14,pos=[],uv=[],idx=[];
+  const pt=(r,th)=>{const co=Math.cos(th),si=Math.sin(th),e=0.42;
+    return[a*r*Math.sign(co)*Math.pow(Math.abs(co),e),a*r*Math.sign(si)*Math.pow(Math.abs(si),e)];};
+  for(let ri=0;ri<=RINGS;ri++){const r=ri/RINGS;
+    for(let i=0;i<=SEG;i++){const th=i/SEG*Math.PI*2,[px,py]=pt(r,th);
+      const dish=Math.cos(px/a*Math.PI/2)*Math.cos(py/a*Math.PI/2);
+      pos.push(px,py,zBase-dishAmt*Math.max(0,dish));
+      uv.push(0.5+px/(2*a),0.5+py/(2*a));}}
+  for(let r2=0;r2<RINGS;r2++)for(let i=0;i<SEG;i++){
+    const a2=r2*(SEG+1)+i,b=a2+SEG+1;
+    if(flip)idx.push(a2,a2+1,b,b,a2+1,b+1);else idx.push(a2,b,a2+1,b,b+1,a2+1);}
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geo.setIndex(idx);geo.computeVertexNormals();return geo;
 }
+function keycapTopGeometry(){return keycapDiscGeometry(1.05,0.456,0.06,false);}
 
 function init3D(){
   const stage=$('stage');
@@ -412,7 +422,7 @@ function init3D(){
   sun.position.set(7,10,6);sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048);
   sun.shadow.camera.left=-11;sun.shadow.camera.right=11;sun.shadow.camera.top=11;sun.shadow.camera.bottom=-11;
-  sun.shadow.camera.near=2;sun.shadow.camera.far=40;sun.shadow.bias=-0.00035;sun.shadow.normalBias=0.03;sun.shadow.radius=3;
+  sun.shadow.camera.near=2;sun.shadow.camera.far=40;sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.055;sun.shadow.radius=3;
   scene.add(sun);
   const rim=new THREE.DirectionalLight(0xd8ecff,0.30);rim.position.set(-8,5,-7);scene.add(rim);
   const bounce=new THREE.PointLight(0xffe6bb,0.5,26);bounce.position.set(-4,-1.5,7);scene.add(bounce);
@@ -734,6 +744,183 @@ function init3D(){
         gStream=depthGroup('stream',0.22), gOpp=depthGroup('opposite-bank',0.15),
         gRow=depthGroup('tree-row',0.08), gFar=depthGroup('far-treeline',0.045),
         gMount=depthGroup('mountains',0.025);
+  /* AI panorama backdrop prototype: photoreal valley plane, slight parallax;
+     procedural sky/ridges/far layers hidden, foreground 3D kept */
+  const gPano=depthGroup('ai-panorama',0.02);
+  sky.visible=false; layers.far.visible=false; layers.mid.visible=false; gFar.visible=false; gMount.visible=false; gRow.visible=false; /* gOpp restored: opposite bank */
+  new THREE.TextureLoader().load('panorama.webp',t=>{
+    t.encoding=THREE.sRGBEncoding;
+    const pano=new THREE.Mesh(new THREE.PlaneGeometry(110,52),
+      new THREE.MeshBasicMaterial({map:t,fog:false}));
+    pano.position.set(0,7,-54); gPano.add(pano); window.__panoReady=true;
+  });
+  /* AI foreground foliage prototype: photoreal alpha texture on instanced
+     crossed cards (3 planes/clump), replacing procedural near shrubs */
+  gShrub.visible=false;
+  const gFoliage=depthGroup('ai-foreground-foliage',0.72);
+  { // multi-texture rotation: fern=nearest framing, shrub=mid fg, dark=shadow side
+    const loadTex=f=>{const t=new THREE.TextureLoader().load(f);
+      t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;};
+    const fgTex={fern:loadTex('foliage-fern.webp'),shrub:loadTex('foliage-alpha.webp'),
+      dark:loadTex('foliage-dark.webp')};
+    const pos=[],uv=[],idx=[];let vo=0;
+    for(let k=0;k<3;k++){const a=k*Math.PI/3,dx=Math.cos(a)*.5,dz=Math.sin(a)*.5;
+      pos.push(-dx,0,-dz, dx,0,dz, dx,1,dz, -dx,1,-dz);
+      uv.push(0,0,1,0,1,1,0,1);idx.push(vo,vo+1,vo+2,vo,vo+2,vo+3);vo+=4;}
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    const mkMat=t=>{const mat=new THREE.MeshStandardMaterial({map:t,alphaTest:.34,side:THREE.DoubleSide,
+      roughness:.82,color:new THREE.Color(0xc4d2b6),emissive:new THREE.Color(0x16240f),alphaToCoverage:true});
+      mat.onBeforeCompile=sh=>{sh.uniforms.uTime={value:0};mat.userData.shader=sh;
+        sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+        `#include <begin_vertex>
+         #ifdef USE_INSTANCING
+           float fgPh=instanceMatrix[3][0]*1.7+instanceMatrix[3][2]*2.3;
+           transformed.x+=sin(uTime*1.6+fgPh)*0.035*position.y;
+           transformed.z+=cos(uTime*1.3+fgPh)*0.025*position.y;
+         #endif`);};
+      (window.__foliageMats=window.__foliageMats||[]).push(mat);return mat;};
+    window.__foliageMat=null; // legacy hook replaced by __foliageMats
+    const N=96,buckets={fern:[],shrub:[],dark:[]};
+    const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
+    for(let i=0;i<N;i++){
+      const frame=i>=78,side=i%2?1:-1;
+      const px=frame?side*rnd(2.9,5.6):side*rnd(2.3,6.8);
+      const pz=frame?rnd(1.8,4.6):rnd(-3.6,2.8);
+      const sc=frame?rnd(3.4,5.0):rnd(2.2,4.2);
+      e.set(rnd(-.06,.06),rnd(0,6.3),rnd(-.05,.05));q.setFromEuler(e);
+      m.compose(new THREE.Vector3(px,groundH(px,pz)-.18,pz),q,
+        new THREE.Vector3(sc,sc*rnd(.82,1.05),sc));
+      const kind=frame?'fern':(side<0&&i%3===0?'dark':(i%3===1?'fern':'shrub'));
+      buckets[kind].push({m:m.clone(),c:col.setHSL(rnd(.25,.33),rnd(.12,.25),rnd(.72,.92)).convertSRGBToLinear().clone()});}
+    Object.entries(buckets).forEach(([kind,list])=>{
+      const inst=new THREE.InstancedMesh(geo,mkMat(fgTex[kind]),list.length);
+      list.forEach((it,i)=>{inst.setMatrixAt(i,it.m);inst.setColorAt(i,it.c);});
+      inst.instanceMatrix.needsUpdate=true;
+      if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
+      inst.castShadow=true;inst.receiveShadow=true;gFoliage.add(inst);});
+    window.__foliageReady=true;window.__foliageCount=N;
+    window.__foliageKinds=Object.fromEntries(Object.entries(buckets).map(([k,v])=>[k,v.length]));
+  }
+
+  /* Mid-depth tree bands (Lin: trees gone, only far/near) — restore 9-layer feel:
+     panorama(0.02) < far trees(0.05) < mid-far(0.09) < opposite bank(0.15)
+     < stream(0.22) < grass slope(0.30) < mid trees(0.38) < near trees(0.52)
+     < AI fg foliage(0.72) < bokeh. AI foliage cards + trunks, scale/haze by depth. */
+  /* Depth-size correction (Lin): far = smaller + denser + blue-desaturated fog
+     tint; near = larger. gap = central corridor half-width kept tree-free in
+     every band (middle trees moved to sides) so the panorama valley shows
+     through the centre above the cube. hue/sat/lit = instance tint range. */
+  const treeBands=[
+    {name:'trees-far', f:0.05, z:-34, n:72, h:[4.0,6.0], tint:0xa8bfc6, gap:5.0, xmax:11.5,
+     crown:[.24,.34],hue:[.50,.56],sat:[.10,.20],lit:[.78,.95]},
+    {name:'trees-midfar',f:0.09, z:-24, n:48, h:[4.4,6.2], tint:0x93b3ac, gap:4.0, xmax:9.5,
+     crown:[.34,.46],hue:[.42,.50],sat:[.10,.20],lit:[.72,.92]},
+    {name:'trees-mid', f:0.38, z:-11, n:18, h:[4.6,6.4], tint:0x86a985, gap:2.9, xmax:6.2,
+     crown:[.42,.56],hue:[.28,.36],sat:[.12,.26],lit:[.68,.92]},
+    {name:'trees-near',f:0.52, z:-6.5,n:10, h:[5.0,7.0], tint:0x9dbb96, gap:2.5, xmax:5.4,
+     crown:[.48,.64],hue:[.26,.34],sat:[.12,.28],lit:[.68,.95]}];
+  window.__treeBands=[];
+  {const loadTex2=f=>{const t=new THREE.TextureLoader().load(f);
+      t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;};
+    const treeTex=loadTex2('foliage-tree.webp'),darkTex=loadTex2('foliage-dark.webp'),
+      shrubTex=loadTex2('foliage-alpha.webp');
+    const pos=[],uv=[],idx=[];let vo=0;
+    for(let k=0;k<3;k++){const a=k*Math.PI/3,dx=Math.cos(a)*.5,dz=Math.sin(a)*.5;
+      pos.push(-dx,0,-dz,dx,0,dz,dx,1,dz,-dx,1,-dz);
+      uv.push(0,0,1,0,1,1,0,1);idx.push(vo,vo+1,vo+2,vo,vo+2,vo+3);vo+=4;}
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    const trunkGeo=new THREE.CylinderGeometry(.06,.13,1,6);trunkGeo.translate(0,.5,0);
+    const trunkMat=new THREE.MeshStandardMaterial({color:0x4a3a2a,roughness:.95});
+    treeBands.forEach(band=>{
+      const g=depthGroup(band.name,band.f);
+      const mat=new THREE.MeshStandardMaterial({map:band.f<.2?darkTex:(band.f<.45?treeTex:shrubTex),alphaTest:.3,side:THREE.DoubleSide,
+        roughness:.85,color:new THREE.Color(band.tint),alphaToCoverage:true,
+        emissive:new THREE.Color(band.f<.2?0x14202a:0x101c0c)});
+      const crowns=new THREE.InstancedMesh(geo,mat,band.n*3);
+      const trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,band.n);
+      const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
+      let ci=0;
+      for(let i=0;i<band.n;i++){
+        const side=i%2?1:-1;
+        /* central corridor: no tree inside |x|<gap; distribution concentrated
+           within the visible frustum sides (biased toward the corridor edge)
+           so side trees actually frame the view instead of landing off-screen */
+        const px=side*(band.gap+Math.pow(rnd(0,1),1.5)*(band.xmax-band.gap));
+        const pz=band.z+rnd(-2.2,2.2), th=rnd(band.h[0],band.h[1]);
+        const gy=pz<-16?-1.2:groundH(px,pz);
+        e.set(0,rnd(0,6.3),rnd(-.04,.04));q.setFromEuler(e);
+        m.compose(new THREE.Vector3(px,gy,pz),q,new THREE.Vector3(th*.11,th*.82,th*.11));
+        trunks.setMatrixAt(i,m);
+        for(let k=0;k<3;k++){
+          const cs=th*rnd(band.crown[0],band.crown[1]);
+          e.set(rnd(-.08,.08),rnd(0,6.3),rnd(-.06,.06));q.setFromEuler(e);
+          const cx=px+rnd(-.35,.35);
+          m.compose(new THREE.Vector3(Math.sign(cx)*Math.max(Math.abs(cx),band.gap-.4),
+            gy+th*rnd(.68,.88),pz+rnd(-.4,.4)),q,
+            new THREE.Vector3(cs,cs*rnd(.8,1),cs));
+          crowns.setMatrixAt(ci,m);
+          crowns.setColorAt(ci,col.setHSL(rnd(band.hue[0],band.hue[1]),
+            rnd(band.sat[0],band.sat[1]),rnd(band.lit[0],band.lit[1])).convertSRGBToLinear());
+          ci++;}
+      }
+      crowns.instanceMatrix.needsUpdate=true;trunks.instanceMatrix.needsUpdate=true;
+      if(crowns.instanceColor)crowns.instanceColor.needsUpdate=true;
+      crowns.castShadow=band.f>.2;g.add(trunks);g.add(crowns);
+      window.__treeBands.push({name:band.name,f:band.f,n:band.n,z:band.z,
+        h:band.h,gap:band.gap,tint:band.tint.toString(16)});
+    });
+    window.__treesReady=true;
+  }
+
+  /* Animated distant clouds + cloud shadows/light variation.
+     Clouds drift over panorama ridges (shape morph via scale/opacity/rotation),
+     dark soft shadow patches sweep valley/foreground synced to drift,
+     sun intensity/color + god rays modulate with cloud cover. */
+  const cloudTex=(()=>{const c=makeCanvas(512,256,x=>{x.clearRect(0,0,512,256);
+    for(let i=0;i<46;i++){const cx=140+Math.random()*232,cy=105+Math.random()*55-Math.abs(cx-256)*.12,
+      r=26+Math.random()*58;const g=x.createRadialGradient(cx,cy-r*.25,2,cx,cy,r);
+      g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.55,'rgba(244,248,252,.28)');
+      g.addColorStop(1,'rgba(240,246,252,0)');x.fillStyle=g;
+      x.beginPath();x.ellipse(cx,cy,r*1.5,r*.62,0,0,7);x.fill();}
+    for(let i=0;i<20;i++){const cx=150+Math.random()*212,cy=138+Math.random()*34,r=20+Math.random()*42;
+      const g=x.createRadialGradient(cx,cy,2,cx,cy,r);
+      g.addColorStop(0,'rgba(168,184,198,.20)');g.addColorStop(1,'rgba(168,184,198,0)');
+      x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,r*1.6,r*.5,0,0,7);x.fill();}
+    x.globalCompositeOperation='destination-in';
+    const mg=x.createRadialGradient(256,128,40,256,128,250);
+    mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(.75,'rgba(0,0,0,.85)');mg.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=mg;x.fillRect(0,0,512,256);x.globalCompositeOperation='source-over';});
+    const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
+  const gClouds=depthGroup('moving-clouds',0.03);
+  const driftClouds=[];
+  [[-26,13.5,-47,34,10,.95,.16],[-6,15.5,-49,42,12,.9,.11],[16,12.8,-46,30,9,.97,.20],
+   [32,14.8,-48,36,11,.85,.13],[-38,11.5,-44,24,7,.8,.24],[4,11.2,-43,22,6,.75,.27]].forEach(([cx,cy,cz,cw,ch,op,sp],i)=>{
+    const sp2=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,
+      opacity:op,depthWrite:false,fog:false,color:0xe8eff5}));
+    sp2.position.set(cx,cy,cz);sp2.scale.set(cw,ch,1);gClouds.add(sp2);
+    driftClouds.push({sp:sp2,x:cx,y:cy,w:cw,h:ch,op,speed:sp,phase:i*1.7});});
+  const shadowTex=(()=>{const c=makeCanvas(256,256,x=>{x.clearRect(0,0,256,256);
+    const g=x.createRadialGradient(128,128,8,128,128,126);
+    g.addColorStop(0,'rgba(18,34,26,.62)');g.addColorStop(.6,'rgba(18,34,26,.34)');
+    g.addColorStop(1,'rgba(18,34,26,0)');x.fillStyle=g;x.fillRect(0,0,256,256);});
+    return new THREE.CanvasTexture(c);})();
+  const cloudShadows=[];
+  [[-14,-20,26,10,.16],[2,-13,20,8,.20],[14,-7,16,7,.24],[-8,-3,13,6,.28],[9,1.5,11,5,.30]].forEach(([sx,sz,sw,sd,sp],i)=>{
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(sw,sd),
+      new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,opacity:.34,depthWrite:false}));
+    m.rotation.x=-Math.PI/2;m.rotation.z=.35;m.position.set(sx,-1.55+i*.015,sz);
+    m.renderOrder=2;forest.add(m);
+    cloudShadows.push({m,x:sx,speed:sp,phase:i*2.3});});
+  window.__cloudLight=1;
+  window.__cloudState=()=>({clouds:driftClouds.map(c=>+c.sp.position.x.toFixed(2)),
+    shadows:cloudShadows.map(c=>+c.m.position.x.toFixed(2)),
+    light:+window.__cloudLight.toFixed(3),sun:+sun.intensity.toFixed(3)});
   /* --- veined leaf texture: midrib, side veins, spots, insect bites --- */
   function leafTexture(hue){
     const c=makeCanvas(256,256,(x)=>{
@@ -889,10 +1076,10 @@ function init3D(){
           c+=vec3(1.0,.92,.68)*sunpath*.55; // sun glitter path on the water
           float foam=smoothstep(.055,.0,abs(vUv.y-.045))+smoothstep(.055,.0,abs(vUv.y-.955));
           c=mix(c,vec3(.94,.97,.94),clamp(foam,0.0,1.0)*.55*(0.6+0.4*sin(p.x*6.0-uTime*2.2)));
-          float edge=smoothstep(0.0,.10,vUv.y)*smoothstep(1.0,.90,vUv.y);
+          float edge=smoothstep(0.0,.14,vUv.y)*smoothstep(1.0,.86,vUv.y)*smoothstep(0.0,.03,vUv.x)*smoothstep(1.0,.97,vUv.x);
           float haze=.10; // fog grading for this layer
           c=mix(c,vec3(.70,.81,.70),haze);
-          gl_FragColor=vec4(c,.97*edge+.35*(1.0-edge));}`}));
+          gl_FragColor=vec4(c,.97*edge);}`})); water.renderOrder=1;
   water.rotation.set(-Math.PI/2,0,0.10);water.position.set(0,-1.92,-14.9);gStream.add(water);
   // stones along both banks
   {const N=130,inst=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.24,0),rockMat,N);
@@ -1026,7 +1213,7 @@ function init3D(){
    [[-20,12,-51,30,13,.92],[19,13,-52,34,14,.95],[34,10.5,-50,22,10,.85],
     [-36,10,-49,20,9,.8],[2,16.5,-53,24,9,.55]].forEach(([cx,cy,cz,w,h,op])=>{
      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,
-       opacity:op,depthWrite:false,fog:false}));
+       opacity:op,depthWrite:false,fog:false,color:0xe8eff5}));
      sp.position.set(cx,cy,cz);sp.scale.set(w,h,1);gMount.add(sp);
      cloudSprites.push({sp,baseX:cx,phase:rnd(0,6.3)});});
    // valley mist bands + left deep-shadow / right sunlit washes
@@ -1037,7 +1224,7 @@ function init3D(){
    const mistTex=new THREE.CanvasTexture(mistC);
    [[-6,5.5,-44,34,7,.34],[4,3.6,-41,28,5.5,.26],[-13,7.5,-47,26,6,.3]].forEach(([cx,cy,cz,w,h,op])=>{
      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:mistTex,transparent:true,
-       opacity:op,depthWrite:false,fog:false}));
+       opacity:op,depthWrite:false,fog:false,color:0xe8eff5}));
      sp.position.set(cx,cy,cz);sp.scale.set(w,h,1);gMount.add(sp);
      cloudSprites.push({sp,baseX:cx,phase:rnd(0,6.3)});});
   }
@@ -1110,7 +1297,7 @@ function init3D(){
 
   /* distant forest silhouette: two jagged canopy bands (conifer spires + broadleaf
      bumps) between far hill and mountain ridges — extra depth layer, pure nature */
-  const gDistant=depthGroup('distant-forest',0.035);
+  const gDistant=depthGroup('distant-forest',0.035);gDistant.visible=false;
   function silhouetteBand(z,base,peak,color,haze){
     const shape=new THREE.Shape();shape.moveTo(-72,base);let x=-72;
     while(x<72){const w=rnd(1.4,3.6);
@@ -1457,7 +1644,14 @@ function init3D(){
   const screwMat=new THREE.MeshStandardMaterial({color:0xb9bcc0,roughness:.3,metalness:.9,envMapIntensity:1});
   const springMat=new THREE.MeshStandardMaterial({color:0xd7dade,roughness:.25,metalness:.95,envMapIntensity:1});
   const stemColors=[0xc23b2e,0x8a5a34,0x2e6fc2,0x8a5a34,0x3a3a3e,0x2e6fc2];
-  const capBodyGeo=keycapBodyGeometry(),capTopGeo=keycapTopGeometry();
+  const capBodyGeo=keycapBodyGeometry(),capTopGeo=keycapTopGeometry(),capBottomGeo=keycapDiscGeometry(1.38,-0.384,0,true);
+  // AI PBT texture prototype: photoreal grain as map+bump, tinted per face
+  const pbtTex=new THREE.TextureLoader().load('pbt-texture.webp');
+  pbtTex.wrapS=pbtTex.wrapT=THREE.RepeatWrapping;pbtTex.repeat.set(6,6);
+  pbtTex.encoding=THREE.sRGBEncoding;pbtTex.anisotropy=8;
+  const pbtBump=pbtTex.clone();pbtBump.encoding=THREE.LinearEncoding;pbtBump.needsUpdate=true;
+  const pbtTint=id=>id==='ctrl'?new THREE.Color(0.50,0.46,0.40):id==='del'?new THREE.Color(0.44,0.40,0.34):
+    (id==='down'||id==='left')?new THREE.Color(0.80,0.71,0.55):new THREE.Color(1.0,0.99,0.94);
   // Day3 perf: repeated cube hardware instanced per face (screws/slots/lips/coils)
   const screwGeo=new THREE.CylinderGeometry(0.085,0.085,0.045,14);
   const slotGeo=new THREE.BoxGeometry(0.115,0.026,0.02);
@@ -1516,18 +1710,24 @@ function init3D(){
     // sculpted PBT keycap
     const capGroup=new THREE.Group();capGroup.position.z=0.904;g.add(capGroup);
     const sideMat=new THREE.MeshPhysicalMaterial({
-      color:new THREE.Color(face.color).multiplyScalar(0.57),roughness:.46,metalness:.02,
-      bumpMap:bump,bumpScale:.010,clearcoat:.32,clearcoatRoughness:.55,envMapIntensity:.65,side:THREE.DoubleSide});
+      map:pbtTex,color:pbtTint(face.id).multiplyScalar(0.82),roughness:.48,metalness:.02,
+      bumpMap:pbtBump,bumpScale:.030,clearcoat:.30,clearcoatRoughness:.55,envMapIntensity:.65,side:THREE.FrontSide});
     const capBody=new THREE.Mesh(capBodyGeo,sideMat);
     capBody.castShadow=true;capBody.receiveShadow=true;capGroup.add(capBody);
     const top=new THREE.Mesh(capTopGeo,new THREE.MeshPhysicalMaterial({
-      map:legendTexture(face),transparent:true,alphaTest:.45,roughness:.42,metalness:.02,
-      bumpMap:bump,bumpScale:.008,clearcoat:.38,clearcoatRoughness:.45,envMapIntensity:.7}));
+      map:pbtTex,color:pbtTint(face.id),roughness:.44,metalness:.02,
+      bumpMap:pbtBump,bumpScale:.028,clearcoat:.36,clearcoatRoughness:.45,envMapIntensity:.7}));
     top.castShadow=true;top.receiveShadow=true;capGroup.add(top);
-    // underside rim (visible when pressed / at angle)
+    const legend=new THREE.Mesh(capTopGeo,new THREE.MeshPhysicalMaterial({
+      map:legendTexture(face,true),transparent:true,alphaTest:.08,depthWrite:false,roughness:.42,metalness:.02,
+      polygonOffset:true,polygonOffsetFactor:-2,clearcoat:.36,clearcoatRoughness:.45,envMapIntensity:.7}));
+    legend.position.z=0.0035;legend.renderOrder=3;capGroup.add(legend);
+    const underside=new THREE.Mesh(capBottomGeo,new THREE.MeshStandardMaterial({
+      color:new THREE.Color(face.color).multiplyScalar(0.45),roughness:.8,side:THREE.FrontSide}));
+    capGroup.add(underside); // opaque closure: never see-through from behind/below
     cube.add(g);
     const rec={face,group:g,capGroup,stemGroup,coils,baseZ:0.904,depth:0,vel:0,held:false,ledMat,ledT:0};
-    [capBody,top,plate,pcb,housing,stemA,stemB].forEach(o=>o.userData.rec=rec);
+    [capBody,top,legend,plate,pcb,housing,stemA,stemB].forEach(o=>o.userData.rec=rec);
     caps.push(rec);
   });
 
@@ -1678,8 +1878,9 @@ function init3D(){
       s.obj.rotation.x=Math.cos(t*s.speed*0.83+s.phase)*s.amp*0.6*gust;
     }
     if(grassMat.userData.shader){grassMat.userData.shader.uniforms.uTime.value=t;grassMat.userData.shader.uniforms.uGust.value=gust;}
+    (window.__foliageMats||[]).forEach(mt=>{if(mt.userData.shader)mt.userData.shader.uniforms.uTime.value=t;});
     for(const sh of shafts){sh.m.material.uniforms.uT.value=t;
-      sh.m.material.uniforms.uO.value=(0.05+0.075*Math.pow(0.5+0.5*Math.sin(t*0.85+sh.phase*2.2),2.0))*gust;}
+      sh.m.material.uniforms.uO.value=(0.05+0.075*Math.pow(0.5+0.5*Math.sin(t*0.85+sh.phase*2.2),2.0))*gust*(window.__cloudLight||1);}
     for(const ps of particleSystems){
       ps.uniforms.uTime.value=t;ps.uniforms.uGust.value=gust;
       ps.uniforms.uScale.value=renderer.domElement.height*1.54;}
@@ -1696,6 +1897,28 @@ function init3D(){
           if(++goodWindows>=2){applyQuality(qualityTier-1,false);goodWindows=0;}}
         else goodWindows=0;}}
     for(const cl of cloudSprites)cl.sp.position.x=cl.baseX+Math.sin(t*0.021+cl.phase)*1.6;
+    { // cloud drift (wrap) + shape morph + synced shadows + light variation
+      let cover=0;
+      for(const c of driftClouds){
+        c.x+=dt*c.speed*7; if(c.x>52)c.x=-52;
+        c.sp.position.x=c.x;
+        c.sp.position.y=c.y+Math.sin(t*.05+c.phase)*.35;
+        const morph=1+Math.sin(t*.07+c.phase)*.07;
+        c.sp.scale.set(c.w*morph,c.h*(2-morph)*.96+.04*c.h,1);
+        c.sp.material.rotation=Math.sin(t*.03+c.phase)*.02;
+        c.sp.material.opacity=c.op*(.88+.12*Math.sin(t*.09+c.phase*2));
+        cover+=Math.exp(-Math.pow(c.x/26,2))*.22;}
+      for(const cs of cloudShadows){
+        cs.x+=dt*cs.speed*7; if(cs.x>30)cs.x=-30;
+        cs.m.position.x=cs.x;
+        cs.m.material.opacity=.20+.20*Math.pow(.5+.5*Math.sin(t*.11+cs.phase),2);}
+      const target=1-Math.min(.34,cover)-.08*Math.pow(.5+.5*Math.sin(t*.13+1.2),2);
+      window.__cloudLight+=(target-window.__cloudLight)*Math.min(1,dt*.7);
+      const cl=window.__cloudLight;
+      sun.intensity=1.58*cl;
+      sun.color.setHSL(.105,.72,.72+.10*cl);
+      rim.intensity=.30*(1.15-.3*cl);
+    }
     for(const b of bokeh){
       b.sp.position.x=b.baseX-camera.position.x*1.15+Math.sin(t*0.35+b.phase)*0.22*gust;
       b.sp.position.y=b.baseY+Math.cos(t*0.28+b.phase)*0.16;
