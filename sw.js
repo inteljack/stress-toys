@@ -1,8 +1,8 @@
-/* 舒壓玩具大集合 service worker v0.6.2 (CANDIDATE, local only)
+/* 舒壓玩具大集合 service worker v0.6.3
    install: shell only. Keyboard WebP textures warm up on idle message
    from the page (or runtime-cache on first keyboard open).
    og-cover.png is for social crawlers, never precached. */
-const CACHE = 'stress-toys-v0.6.2';
+const CACHE = 'stress-toys-v0.6.3';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const KEYBOARD = ['./panorama.webp', './foliage-alpha.webp', './foliage-dark.webp',
   './foliage-fern.webp', './foliage-tree.webp', './pbt-texture.webp'];

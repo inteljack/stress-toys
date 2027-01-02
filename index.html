@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>舒壓玩具大集合 v0.6.2 樹林鍵盤方塊</title>
+<title>舒壓玩具大集合 v0.6.3 樹林鍵盤方塊</title>
 <meta name="description" content="舒壓玩具大集合：長按捏破泡泡袋、3D 機械鍵盤方塊，真實取樣音效，雙指同捏、無限泡泡帶。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="舒壓玩具大集合">
@@ -151,7 +151,7 @@
 <div id="app">
   <header>
     <h1>🧸 舒壓玩具大集合</h1>
-    <div class="sub">v0.6.2 ・ 泡泡袋＋樹林鍵盤方塊</div>
+    <div class="sub">v0.6.3 ・ 泡泡袋＋樹林鍵盤方塊</div>
   </header>
   <nav id="menu"><div id="menuInd" aria-hidden="true"></div>
     <button type="button" class="chip active" id="chipBubble" aria-pressed="true">🫧 泡泡袋</button>
@@ -747,15 +747,32 @@ function init3D(){
         gStream=depthGroup('stream',0.22), gOpp=depthGroup('opposite-bank',0.15),
         gRow=depthGroup('tree-row',0.08), gFar=depthGroup('far-treeline',0.045),
         gMount=depthGroup('mountains',0.025);
-  /* AI panorama backdrop prototype: photoreal valley plane, slight parallax;
-     procedural sky/ridges/far layers hidden, foreground 3D kept */
-  const gPano=depthGroup('ai-panorama',0.02);
+  /* v0.6.3 (Lin): mountains must NOT move. Panorama is scene.background
+     (screen-fixed, cover-cropped) — zero parallax, immune to camera drift/
+     pan/roll. Only mid/foreground layers parallax; distant clouds still
+     drift on their own and cloud shadows still sweep (see below). */
   sky.visible=false; layers.far.visible=false; layers.mid.visible=false; gFar.visible=false; gMount.visible=false; gRow.visible=false; /* gOpp restored: opposite bank */
+  scene.background=new THREE.Color(0xa9c8c0);
+  let panoTex=null;
+  window.__fitPano=()=>{
+    if(!panoTex)return;
+    const w=stage.clientWidth||1,h=stage.clientHeight||1,aspect=w/h,img=1600/760;
+    let rx,ry;
+    if(aspect<img){rx=aspect/img;ry=1;}else{rx=1;ry=img/aspect;}
+    const zoom=0.90; /* match old plane framing: ridge near top, sky cropped */
+    rx*=zoom;ry*=zoom;
+    panoTex.repeat.set(rx,ry);
+    panoTex.offset.set((1-rx)/2,-0.17); /* old plane centre sat above camera */
+    panoTex.needsUpdate=true;
+  };
   new THREE.TextureLoader().load('panorama.webp',t=>{
     t.encoding=THREE.sRGBEncoding;
-    const pano=new THREE.Mesh(new THREE.PlaneGeometry(110,52),
-      new THREE.MeshBasicMaterial({map:t,fog:false}));
-    pano.position.set(0,7,-54); gPano.add(pano); window.__panoReady=true;
+    t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
+    panoTex=t; scene.background=t; window.__fitPano();
+    window.__panoReady=true;
+    window.__panoState=()=>({mode:'scene-background-fixed',
+      repeat:[+t.repeat.x.toFixed(4),+t.repeat.y.toFixed(4)],
+      offset:[+t.offset.x.toFixed(4),+t.offset.y.toFixed(4)]});
   });
   /* AI foreground foliage prototype: photoreal alpha texture on instanced
      crossed cards (3 planes/clump), replacing procedural near shrubs */
@@ -813,7 +830,7 @@ function init3D(){
   }
 
   /* Mid-depth tree bands (Lin: trees gone, only far/near) — restore 9-layer feel:
-     panorama(0.02) < far trees(0.05) < mid-far(0.09) < opposite bank(0.15)
+     panorama(fixed 0) < far trees(0) < mid-far(0.02) < opposite bank(0.15)
      < stream(0.22) < grass slope(0.30) < mid trees(0.38) < near trees(0.52)
      < AI fg foliage(0.72) < bokeh. AI foliage cards + trunks, scale/haze by depth. */
   /* Depth-size correction (Lin): far = smaller + denser + blue-desaturated fog
@@ -821,9 +838,9 @@ function init3D(){
      every band (middle trees moved to sides) so the panorama valley shows
      through the centre above the cube. hue/sat/lit = instance tint range. */
   const treeBands=[
-    {name:'trees-far', f:0.05, z:-34, n:72, h:[4.0,6.0], tint:0xa8bfc6, gap:5.0, xmax:11.5,
+    {name:'trees-far', f:0, z:-34, n:72, h:[4.0,6.0], tint:0xa8bfc6, gap:5.0, xmax:11.5,
      crown:[.24,.34],hue:[.50,.56],sat:[.10,.20],lit:[.78,.95]},
-    {name:'trees-midfar',f:0.09, z:-24, n:48, h:[4.4,6.2], tint:0x93b3ac, gap:4.0, xmax:9.5,
+    {name:'trees-midfar',f:0.02, z:-24, n:48, h:[4.4,6.2], tint:0x93b3ac, gap:4.0, xmax:9.5,
      crown:[.34,.46],hue:[.42,.50],sat:[.10,.20],lit:[.72,.92]},
     {name:'trees-mid', f:0.38, z:-11, n:18, h:[4.6,6.4], tint:0x86a985, gap:2.9, xmax:6.2,
      crown:[.42,.56],hue:[.28,.36],sat:[.12,.26],lit:[.68,.92]},
@@ -904,7 +921,7 @@ function init3D(){
     mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(.75,'rgba(0,0,0,.85)');mg.addColorStop(1,'rgba(0,0,0,0)');
     x.fillStyle=mg;x.fillRect(0,0,512,256);x.globalCompositeOperation='source-over';});
     const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
-  const gClouds=depthGroup('moving-clouds',0.03);
+  const gClouds=depthGroup('moving-clouds',0); /* v0.6.3: drift is the clouds' own, no camera parallax */
   const driftClouds=[];
   [[-26,13.5,-47,34,10,.95,.16],[-6,15.5,-49,42,12,.9,.11],[16,12.8,-46,30,9,.97,.20],
    [32,14.8,-48,36,11,.85,.13],[-38,11.5,-44,24,7,.8,.24],[4,11.2,-43,22,6,.75,.27]].forEach(([cx,cy,cz,cw,ch,op,sp],i)=>{
@@ -1741,6 +1758,7 @@ function init3D(){
   function resize(){
     const w=stage.clientWidth,h=stage.clientHeight;
     renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+    if(window.__fitPano)window.__fitPano();
   }
   addEventListener('resize',resize);resize();
 
