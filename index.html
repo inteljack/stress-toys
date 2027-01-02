@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>舒壓玩具大集合 v0.6.1 樹林鍵盤方塊</title>
+<title>舒壓玩具大集合 v0.6.2 樹林鍵盤方塊</title>
 <meta name="description" content="舒壓玩具大集合：長按捏破泡泡袋、3D 機械鍵盤方塊，真實取樣音效，雙指同捏、無限泡泡帶。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="舒壓玩具大集合">
@@ -13,6 +13,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e2cda6">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -149,7 +151,7 @@
 <div id="app">
   <header>
     <h1>🧸 舒壓玩具大集合</h1>
-    <div class="sub">v0.6.1 ・ 泡泡袋＋樹林鍵盤方塊</div>
+    <div class="sub">v0.6.2 ・ 泡泡袋＋樹林鍵盤方塊</div>
   </header>
   <nav id="menu"><div id="menuInd" aria-hidden="true"></div>
     <button type="button" class="chip active" id="chipBubble" aria-pressed="true">🫧 泡泡袋</button>
@@ -384,6 +386,7 @@ function keycapDiscGeometry(a,zBase,dishAmt,flip){
 function keycapTopGeometry(){return keycapDiscGeometry(1.05,0.456,0.06,false);}
 
 function init3D(){
+  THREE.Cache.enabled=true; // v0.6.2: same-URL textures decode once
   const stage=$('stage');
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
@@ -758,11 +761,13 @@ function init3D(){
      crossed cards (3 planes/clump), replacing procedural near shrubs */
   gShrub.visible=false;
   const gFoliage=depthGroup('ai-foreground-foliage',0.72);
+  const sharedFoliageTex={}; // v0.6.2: tree bands reuse these Texture objects (no 2nd decode/GPU upload)
   { // multi-texture rotation: fern=nearest framing, shrub=mid fg, dark=shadow side
     const loadTex=f=>{const t=new THREE.TextureLoader().load(f);
       t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;};
     const fgTex={fern:loadTex('foliage-fern.webp'),shrub:loadTex('foliage-alpha.webp'),
       dark:loadTex('foliage-dark.webp')};
+    sharedFoliageTex.shrub=fgTex.shrub;sharedFoliageTex.dark=fgTex.dark;
     const pos=[],uv=[],idx=[];let vo=0;
     for(let k=0;k<3;k++){const a=k*Math.PI/3,dx=Math.cos(a)*.5,dz=Math.sin(a)*.5;
       pos.push(-dx,0,-dz, dx,0,dz, dx,1,dz, -dx,1,-dz);
@@ -827,8 +832,8 @@ function init3D(){
   window.__treeBands=[];
   {const loadTex2=f=>{const t=new THREE.TextureLoader().load(f);
       t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;};
-    const treeTex=loadTex2('foliage-tree.webp'),darkTex=loadTex2('foliage-dark.webp'),
-      shrubTex=loadTex2('foliage-alpha.webp');
+    const treeTex=loadTex2('foliage-tree.webp'),darkTex=sharedFoliageTex.dark||loadTex2('foliage-dark.webp'),
+      shrubTex=sharedFoliageTex.shrub||loadTex2('foliage-alpha.webp');
     const pos=[],uv=[],idx=[];let vo=0;
     for(let k=0;k<3;k++){const a=k*Math.PI/3,dx=Math.cos(a)*.5,dz=Math.sin(a)*.5;
       pos.push(-dx,0,-dz,dx,0,dz,dx,1,dz,-dx,1,-dz);
@@ -2325,7 +2330,18 @@ addEventListener('keyup',e=>{
 });
 /* O9 PWA service worker (same-origin only; file:// and sandboxed previews skip) */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
-  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').then(reg=>{
+      /* v0.6.2: keyboard textures precache only when idle (5s+), never
+         competing with first bubble-wrap paint or an immediate keyboard tap.
+         Skipped on data-saver / 2G; runtime cache still fills on first open. */
+      const conn=navigator.connection;
+      if(conn&&(conn.saveData||/2g/.test(conn.effectiveType||'')))return;
+      const warm=()=>{const sw=reg.active||reg.installing||reg.waiting;
+        if(sw)sw.postMessage({type:'precache-keyboard'});};
+      setTimeout(()=>{if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else warm();},5000);
+    }).catch(()=>{});
+  });
 }
 
 </script>
